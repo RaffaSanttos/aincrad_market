@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["SSS", "PEP", "PPP"],
+  "key": {
+    "S": { "tag": "minecraft:wooden_slabs" },
+    "P": { "tag": "minecraft:planks" },
+    "E": { "item": "minecraft:emerald" }
+  },
+  "result": { "item": "aincradmarket:market_counter" }
+}

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercado de Aincrad</title>
+<meta name="claude:search" content="Plano de design de um mod de Minecraft que troca o ProjectE por uma economia no estilo Sword Art Online, com a moeda Col, Lojas Gerais por andar, blocos de venda operados por aldeões e preços que mudam com oferta e procura. A página traz telas de loja simuladas e clicáveis, um simulador de preço, os andares, os blocos, as fases e as decisões que faltam. Painéis brancos com destaque laranja, como a interface do SAO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9edf0,#0d141b);--ink:light-dark(#1b2127,#e6ebef);--mute:light-dark(#5d6873,#9aa6b1);
+--panel:light-dark(#ffffff,#1a232c);--head:light-dark(#8c96a0,#33404c);--line:light-dark(#d9dee3,#2a3742);
+--acc:#f2a33a;--acc-ink:#1b2127;--sky:light-dark(#0f2a3a,#0a1e2a);--bad:light-dark(#c62828,#ff6b6b);--good:light-dark(#2e7d32,#7ad67f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Exo 2",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:700;margin-bottom:14px}
+h3{font-size:19px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--panel);border-bottom:1px solid var(--line);white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:6px}
+nav a:hover,nav a:focus-visible{background:var(--acc);color:var(--acc-ink);outline:none}
+/* topo */
+.hero{background:linear-gradient(180deg,var(--sky),#163d52);color:#eef4f8}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero p{color:#c9d7e0}
+.hero .lead{font-size:18px;color:#eef4f8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{background:rgba(255,255,255,.1);border-radius:20px;padding:5px 12px;font-size:14px}
+.chip b{color:var(--acc)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+/* mock da loja */
+.shop{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;color:#1b2127;font-family:"Exo 2",Inter,sans-serif}
+@media(max-width:560px){.shop{grid-template-columns:minmax(0,1fr)}}
+.win{background:#fff;border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
+.wh{background:#8c96a0;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:7px 10px;font-size:15px}
+.wh .ic{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e8f6f3;margin-right:6px;vertical-align:-4px}
+.tabs{display:flex;gap:4px;padding:6px}
+.tabs button,.qty button,.buy{font:inherit;cursor:pointer;border:0;border-radius:2px}
+.tabs button{flex:1;background:#dfe3e6;color:#333;padding:8px;min-height:36px}
+.tabs button[aria-pressed=true]{background:#8c96a0;color:#fff}
+.filter{margin:0 6px 6px;background:#9aa3ab;color:#fff;text-align:center;padding:5px;font-size:14px}
+.list{max-height:310px;overflow:auto;padding:0 6px 6px}
+.row{display:flex;align-items:center;gap:9px;width:100%;background:#f7f8f9;border:0;border-left:3px solid transparent;margin-bottom:3px;padding:6px 8px;font:inherit;color:#222;cursor:pointer;text-align:left;min-height:40px}
+.row:hover,.row:focus-visible{background:#fff3e0;outline:none}
+.row[aria-selected=true]{border-left-color:var(--acc);background:#fff3e0}
+.row .nm{flex:1}
+.row .pr{font-variant-numeric:tabular-nums}
+.row .pr.no{color:#c62828}
+.row .pr small{color:#c99a3b;margin-left:3px}
+.tr{font-size:12px;width:14px;text-align:center}
+.up{color:#c62828}.dn{color:#2e7d32}
+.it{width:22px;height:22px;border-radius:3px;flex:none;position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.side{padding:12px;font-size:15px}
+.side .big{display:flex;gap:10px;align-items:center;font-size:18px;margin-bottom:12px}
+.side .big .it{width:34px;height:34px}
+.kv{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:5px 0;color:#555}
+.kv b{color:#1b2127;font-variant-numeric:tabular-nums}
+.qty{display:flex;gap:4px;margin:10px 0}
+.qty button{flex:1;background:#eef0f2;padding:8px 0;min-height:40px}
+.qty button:focus-visible,.tabs button:focus-visible,.buy:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.buy{width:100%;background:var(--acc);color:#1b2127;padding:11px;font-size:17px;margin-top:10px;min-height:44px;font-weight:600}
+.buy:disabled{background:#d9d9d9;color:#888;cursor:not-allowed}
+.toast{min-height:22px;font-size:14px;color:#2e7d32;margin-top:6px}
+.note{font-size:13px;color:#9fb4c1;margin-top:10px}
+/* seções */
+.alt{background:var(--panel)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,36px)}
+@media(max-width:760px){.grid3,.grid2{grid-template-columns:minmax(0,1fr)}}
+.use .was{font-size:14px;color:var(--mute);margin-bottom:4px}
+.use .gets{font-weight:600}
+.use .chg{font-size:15px;color:var(--mute);margin-top:8px}
+.use{border-top:3px solid var(--acc);padding-top:12px}
+.no{color:var(--mute)}
+.coins{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0}
+.coin{display:flex;align-items:center;gap:10px}
+.coin i{width:38px;height:38px;border-radius:50%;display:block;box-shadow:inset -4px -4px 0 rgba(0,0,0,.2),inset 3px 3px 0 rgba(255,255,255,.35)}
+.scale{margin-top:14px}
+.sbar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.sbar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--acc)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.step{background:var(--bg);border-radius:6px;padding:14px}
+.step b{display:block;font-family:"Exo 2",sans-serif;font-size:18px;margin-bottom:4px}
+.step p{font-size:15px;margin:0;color:var(--mute)}
+.rule{margin-top:20px;background:var(--sky);color:#eef4f8;border-radius:6px;padding:16px 18px}
+.rule b{color:var(--acc)}
+.rule p{margin:0}
+/* simulador */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:760px){.sim{grid-template-columns:minmax(0,1fr)}}
+.gauge{background:var(--bg);border-radius:8px;padding:16px}
+.gauge .pp{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gauge .pp div{font-size:14px;color:var(--mute)}
+.gauge .pp b{display:block;font-family:"Exo 2",sans-serif;font-size:30px;color:var(--ink);font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btns button,select{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:9px 14px;min-height:44px;cursor:pointer}
+.btns button:focus-visible,select:focus-visible{outline:2px solid var(--acc)}
+.btns button.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.stock{height:16px;background:var(--line);border-radius:8px;margin-top:14px;position:relative;overflow:hidden}
+.stock i{display:block;height:100%;background:#4a9fc4;transition:width .2s}
+.stock em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+@media(prefers-reduced-motion:reduce){.stock i{transition:none}}
+.lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+/* andares */
+.floors{display:grid;gap:6px}
+.fl{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:12px;align-items:stretch}
+.fl .n{font-family:"Exo 2",sans-serif;font-size:22px;font-weight:700;display:grid;place-items:center;background:var(--sky);color:#fff;border-radius:4px}
+.fl .d{background:var(--bg);border-radius:4px;padding:10px 14px;font-size:15px}
+.fl .d b{display:block}
+.fl .d span{color:var(--mute)}
+/* blocos */
+.blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.blk{background:var(--bg);border-radius:6px;padding:14px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start}
+.blk svg{width:52px;height:52px}
+.blk h3{font-size:17px}
+.blk p{font-size:14px;color:var(--mute);margin:0}
+.blk .cap{font-size:13px;color:var(--ink);font-weight:600;margin-bottom:3px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.flow span{background:var(--bg);border-radius:20px;padding:8px 14px;font-size:15px}
+.flow i{color:var(--acc);font-style:normal;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Exo 2",sans-serif;font-size:15px;color:var(--mute);font-weight:600}
+.reviews{display:grid;gap:8px;margin-top:10px}
+.rv{background:var(--bg);border-radius:6px;padding:10px 14px;font-size:15px}
+.rv .st{color:var(--acc);letter-spacing:1px}
+.flowcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.flowcols ul{margin:0;padding-left:20px}
+.flowcols li{margin-bottom:6px}
+.inbox h3{color:var(--good)}.outbox h3{color:var(--bad)}
+/* fases */
+.phases{display:grid;gap:8px}
+.ph{display:grid;grid-template-columns:3em minmax(0,1fr) minmax(0,1fr);gap:14px;background:var(--bg);border-radius:6px;padding:12px 14px;align-items:start}
+@media(max-width:700px){.ph{grid-template-columns:3em minmax(0,1fr)}.ph .t{grid-column:2}}
+.ph .k{font-family:"Exo 2",sans-serif;font-size:28px;font-weight:700;color:var(--acc);line-height:1}
+.ph b{display:block;font-family:"Exo 2",sans-serif;font-size:18px}
+.ph .t{font-size:14px;color:var(--mute)}
+.ph .t b{font-size:13px;font-family:Inter,sans-serif;color:var(--ink)}
+.dec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.dec{grid-template-columns:minmax(0,1fr)}}
+.dq{background:var(--bg);border-radius:6px;padding:14px}
+.dq b{display:block;margin-bottom:4px}
+.dq span{color:var(--mute);font-size:15px}
+footer{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <h1>Mercado de Aincrad</h1>
+   <p class="lead">Um mod de economia no estilo SAO para tirar o ProjectE do pack, sem duplicação infinita. O dinheiro vem do que você faz no mundo, e as lojas têm atendentes de verdade.</p>
+   <p>É um mod separado do Aincrad UI. O HUD continua funcionando sozinho, e os dois conversam quando estão juntos.</p>
+   <div class="chips">
+    <span class="chip">Moeda <b>Col</b></span>
+    <span class="chip">Preços a partir das <b>receitas</b></span>
+    <span class="chip">Oferta e procura <b>por cidade</b></span>
+    <span class="chip">Atendentes <b>MCA</b> e aldeões</span>
+   </div>
+  </div>
+
+  <div>
+   <div class="shop" aria-label="Simulação da tela da Loja Geral">
+    <div class="win">
+     <div class="wh"><span><span class="ic"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 5h8l-1 5H3z" fill="#2a9d8f"/><path d="M4 5V3.5a2 2 0 0 1 4 0V5" stroke="#2a9d8f" fill="none" stroke-width="1.3"/></svg></span>Loja Geral</span><span>Andar <span id="fl">1</span></span></div>
+     <div class="tabs" role="group" aria-label="Modo">
+      <button id="tBuy" aria-pressed="true">Comprar</button>
+      <button id="tSell" aria-pressed="false">Vender</button>
+     </div>
+     <div class="filter">Mostrar todos os tipos</div>
+     <div class="list" id="list" role="listbox" aria-label="Itens"></div>
+    </div>
+    <div class="win">
+     <div class="wh"><span id="sideT">Compra</span></div>
+     <div class="side">
+      <div class="big"><span class="it" id="sIc"></span><span id="sNm"></span></div>
+      <div class="kv"><span>Preço</span><b id="sPr"></b></div>
+      <div class="kv"><span id="sStL">Em estoque</span><b id="sSt"></b></div>
+      <div class="kv"><span>Quantos</span><b id="sQ">1</b></div>
+      <div class="qty" role="group" aria-label="Quantidade">
+       <button data-q="1">1</button><button data-q="16">16</button><button data-q="64">64</button><button data-q="max">máx</button>
+      </div>
+      <div class="kv"><span>Total</span><b id="sTot"></b></div>
+      <div class="kv"><span>Sua carteira</span><b id="sWal"></b></div>
+      <button class="buy" id="buy">Comprar</button>
+      <div class="toast" id="toast" aria-live="polite"></div>
+     </div>
+    </div>
+   </div>
+   <p class="note">Simulação com valores de exemplo: clique nos itens, mude a quantidade e compre ou venda. O preço sobe quando você compra e cai quando vende. Itens de andares acima ficam travados para compra, mas aceitos na venda.</p>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Seções">
+ <a href="#substitui">O que substitui</a><a href="#col">Col</a><a href="#precos">Preços</a><a href="#simulador">Oferta e procura</a><a href="#andares">Andares</a><a href="#lojas">Blocos e atendentes</a><a href="#clientes">Clientes</a><a href="#equilibrio">Equilíbrio</a><a href="#fases">Fases</a><a href="#decisoes">Decisões</a>
+</nav>
+
+<section class="band alt" id="substitui">
+ <div class="wrap">
+  <h2>Cada uso do ProjectE ganha um substituto que faz sentido no mundo</h2>
+  <div class="grid3">
+   <div class="use"><div class="was">Hoje: blocos para a MineColonies</div><div class="gets">Loja Geral com estoque enorme e contratos de fornecimento</div><p class="chg">Os contratos entregam X por dia num baú ou direto no armazém da colônia. Custa Col, e a colônia passa a ter custo de manutenção.</p></div>
+   <div class="use"><div class="was">Hoje: materiais para equipamento bom</div><div class="gets">À venda, mas com estoque pequeno e liberado por andar</div><p class="chg">Não dá para comprar 500 diamantes de uma vez. Cidades mais altas e mineradoras vendem mais coisas e mais barato.</p></div>
+   <div class="use"><div class="was">Hoje: repor o que quebrou</div><div class="gets">Ferreiro: conserta e vende o equipamento base</div><p class="chg">O conserto mantém encantamentos e afixos do Apotheosis. É o papel da Lisbeth.</p></div>
+  </div>
+  <p class="no" style="margin-top:18px">De propósito, não existe tabela de transmutação (duplicar o que você já teve) nem coletor (valor do nada).</p>
+ </div>
+</section>
+
+<section class="band" id="col">
+ <div class="wrap grid2">
+  <div>
+   <h2>Col fica na carteira e também existe em moedas</h2>
+   <p>O saldo fica no jogador, guardado no servidor, e toda tela de compra mostra a carteira. As moedas físicas servem para guardar em baú, dar a outros jogadores ou aparecer como loot de dungeon. Clicar com o botão direito segurando a moeda deposita na carteira.</p>
+   <div class="coins">
+    <div class="coin"><i style="background:#b87333"></i><div><b>Bronze</b><br>1 Col</div></div>
+    <div class="coin"><i style="background:#c9cdd2"></i><div><b>Prata</b><br>100 Col</div></div>
+    <div class="coin"><i style="background:#e8b923"></i><div><b>Ouro</b><br>10.000 Col</div></div>
+   </div>
+   <p>A moeda de ouro do Epic Vanguard é trocada por Col nos dois sentidos (proposta: 1 = 50 Col). Com o Aincrad UI instalado, o saldo aparece ao lado do LV e no painel Status.</p>
+  </div>
+  <div>
+   <h3>Escala proposta (escala logarítmica)</h3>
+   <div class="scale" id="scale"></div>
+   <p class="no" style="font-size:14px;margin-top:8px">É a primeira coisa a ajustar quando a fase 1 estiver no seu pack.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="precos">
+ <div class="wrap">
+  <h2>O preço de cada item sai das receitas, sem tabela escrita à mão</h2>
+  <div class="steps">
+   <div class="step"><b>Sementes</b><p>Um datapack dá valor às matérias-primas: pedregulho, toras, minérios, drops.</p></div>
+   <div class="step"><b>Propagação</b><p>Crafting, fornalha, cortador de pedra e mesa de ferraria calculam o resto pela receita mais barata.</p></div>
+   <div class="step"><b>NBT</b><p>Encantamentos somam valor, item gasto vale menos, afixos do Apotheosis contam pela raridade.</p></div>
+   <div class="step"><b>Lacunas</b><p>Item sem valor não é negociado. <code>/market missing</code> lista o que falta.</p></div>
+  </div>
+  <p style="margin-top:16px">Para sair do ProjectE, enquanto ele ainda está instalado: <code>/market import projecte</code> aproveita os valores EMC dele e <code>/market convert-emc</code> converte o EMC que você juntou em Col, uma vez só.</p>
+  <div class="rule"><p><b>Regra de ouro:</b> não existe ciclo de lucro. A compra custa +25% e a venda paga -45% do valor. Craftar e revender também dá prejuízo, porque a saída vale a soma das entradas. O lucro só vem do que você minera, mata, planta, explora ou produz, e um teste automático confere isso em todas as receitas.</p></div>
+ </div>
+</section>
+
+<section class="band" id="simulador">
+ <div class="wrap sim">
+  <div>
+   <h2>Comprar encarece, vender barateia, e a cidade se recupera sozinha</h2>
+   <p>Cada cidade tem um estoque atual e um estoque ideal para cada item. O multiplicador é <code>(ideal ÷ atual)^0,5</code>, de 0,5× a 3×. Todo dia o estoque anda 15% em direção ao ideal.</p>
+   <p>Itens baratos têm estoque ideal enorme, então o pedregulho quase não muda de preço. Itens caros têm estoque pequeno, então o terceiro diamante já sai bem mais caro.</p>
+  </div>
+  <div class="gauge">
+   <label for="simItem" style="font-size:14px;color:var(--mute)">Item da cidade</label><br>
+   <select id="simItem"></select>
+   <div class="pp" style="margin-top:14px">
+    <div>Compra<b id="gBuy"></b></div>
+    <div>Venda<b id="gSell"></b></div>
+    <div>Multiplicador<b id="gMul"></b></div>
+   </div>
+   <div class="stock" aria-hidden="true"><i id="gBar"></i><em id="gIdeal"></em></div>
+   <div class="lbl"><span>Estoque: <b id="gSt"></b></span><span>Ideal: <span id="gId"></span></span></div>
+   <div class="btns">
+    <button id="bBuy" class="pri">Comprar 1 pilha</button>
+    <button id="bSell">Vender 1 pilha</button>
+    <button id="bDay">Passar 1 dia</button>
+    <button id="bReset">Recomeçar</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="andares">
+ <div class="wrap grid2">
+  <div>
+   <h2>Quanto mais alto o andar, mais a loja vende</h2>
+   <p>No Minecraft não há torre, então o andar de uma cidade é o anel de distância do spawn. A Loja Geral só vende itens até o andar dela. Vender, porém, vale em qualquer andar, para o loot sempre ter saída.</p>
+   <p>Cada vila (pelo sino) ou colônia é uma cidade com estoque e especialidade próprios: mineradora, agrícola, madeireira, ferraria ou portuária.</p>
+   <p class="no">Ainda a decidir: o andar seguir a sua progressão (chefes derrotados) em vez da distância.</p>
+  </div>
+  <div class="floors" id="floors"></div>
+ </div>
+</section>
+
+<section class="band" id="lojas">
+ <div class="wrap">
+  <h2>Toda loja é um bloco, e só abre com um aldeão atendendo</h2>
+  <p>Funciona com aldeões do Minecraft, da MCA Reborn e do More Villagers. O aldeão da MCA estende o do Minecraft, então os três funcionam do mesmo jeito. O nome de um atendente da MCA vira o nome da loja, como "Mercadorias da Maria".</p>
+  <div class="flow" aria-label="Como contratar">
+   <span>Carta de Contratação</span><i>→</i><span>clique no aldeão</span><i>→</i><span>clique no bloco de venda</span><i>→</i><span>Aberto enquanto o atendente está a até 16 blocos, de dia</span>
+  </div>
+  <div class="blocks" id="blocks"></div>
+  <h3 style="margin-top:28px">Loja do sistema e loja do jogador</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th></th><th>Loja Geral</th><th>Sua loja</th></tr></thead>
+   <tbody>
+    <tr><td>Itens</td><td>Catálogo da cidade: andar, especialidade e estoque</td><td>O que você põe nos slots</td></tr>
+    <tr><td>Preço</td><td>Calculado</td><td>Você define, com uma sugestão de mercado</td></tr>
+    <tr><td>Quem compra</td><td>Você</td><td>Outros jogadores e clientes NPC</td></tr>
+    <tr><td>Dinheiro</td><td>Da sua carteira</td><td>Vai para o Caixa; o salário do atendente sai dele</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band alt" id="clientes">
+ <div class="wrap grid2">
+  <div>
+   <h2>Clientes NPC fazem sua loja render mesmo jogando sozinho</h2>
+   <p>Uma vez por dia, a cidade visita as lojas abertas. A chance de vender depende de a cidade precisar do item, do preço comparado ao de mercado e da reputação da loja. Até o preço de mercado vende bem, até 1,5× vende pouco, acima disso quase nada.</p>
+   <p>Um teto diário por cidade impede que a loja vire um gerador infinito. O que você vende para a cidade entra no estoque dela.</p>
+  </div>
+  <div>
+   <div class="win" style="color:#1b2127">
+    <div class="wh"><span>Balcão do Mercador</span><span>★★★★☆ 4,2</span></div>
+    <div class="side" style="padding-top:8px">
+     <div class="kv"><span>Mercadorias da Maria</span><b style="color:#2e7d32">Aberto</b></div>
+     <div class="reviews" id="reviews"></div>
+     <p style="font-size:13px;color:#777;margin:10px 0 0">6 slots / uma pilha por slot · avaliações de exemplo</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="equilibrio">
+ <div class="wrap">
+  <h2>Todo Col que entra tem por onde sair</h2>
+  <div class="flowcols">
+   <div class="inbox"><h3>Entra</h3><ul>
+    <li>Vender loot e produção na Loja Geral</li>
+    <li>Vendas das suas lojas para NPCs e jogadores</li>
+    <li>Moedas em baús de dungeon</li>
+    <li>Quests da MCA (integração futura)</li>
+    <li>Câmbio da moeda do Vanguard</li>
+   </ul></div>
+   <div class="outbox"><h3>Sai</h3><ul>
+    <li>Compras na Loja Geral e em outras lojas</li>
+    <li>Salário dos atendentes</li>
+    <li>Conserto no Ferreiro</li>
+    <li>Contratos de fornecimento</li>
+    <li>Taxa do Cristal do Mercado; recrutar guerreiros</li>
+   </ul></div>
+  </div>
+  <div class="rule" style="margin-top:20px"><p><b>Metas:</b> no início, uma hora de jogo sustenta uma cabana da colônia; um diamante custa cerca de meia hora de mineração; uma loja bem cuidada rende mais do que vender direto para a cidade, mas não vira renda infinita.</p></div>
+ </div>
+</section>
+
+<section class="band alt" id="fases">
+ <div class="wrap">
+  <h2>Oito fases, cada uma jogável antes da próxima</h2>
+  <div class="phases" id="phases"></div>
+ </div>
+</section>
+
+<section class="band" id="decisoes">
+ <div class="wrap">
+  <h2>Oito decisões que dependem de você</h2>
+  <p>A fase 1 não depende de nenhuma delas, então dá para começar e decidir no caminho.</p>
+  <div class="dec" id="dec"></div>
+  <footer style="margin-top:28px">Referência visual: o projeto <i>Sword Art Offline: Floor One</i> (Loja Geral por andar, Balcão do Mercador, Suporte de Armas). Usamos só as ideias. Plano completo em <code>aincrad_market/PLANO.md</code>.</footer>
+ </div>
+</section>
+
+<script>
+{
+const fmt=n=>Math.round(n).toLocaleString('pt-BR');
+const items=[
+ {n:'Pedregulho',v:1,c:'#8a8a8a',st:6400,id:6400,f:1},
+ {n:'Tora de carvalho',v:8,c:'#9c7a48',st:2000,id:2000,f:1},
+ {n:'Vidro',v:10,c:'#bfe3ea',st:1500,id:1500,f:1},
+ {n:'Tijolo de pedra',v:2,c:'#7d7d7d',st:4000,id:4000,f:1},
+ {n:'Barra de ferro',v:64,c:'#d8d8d8',st:256,id:256,f:1},
+ {n:'Pão',v:14,c:'#d9a441',st:400,id:400,f:1},
+ {n:'Espada de ferro',v:130,c:'#cfd6dc',st:6,id:6,f:2},
+ {n:'Poção de cura',v:180,c:'#e0475b',st:12,id:12,f:2},
+ {n:'Barra de ouro',v:384,c:'#f2c94c',st:48,id:48,f:2},
+ {n:'Diamante',v:2048,c:'#5fe0d6',st:8,id:8,f:3},
+ {n:'Pérola do Ender',v:1100,c:'#2a8f7f',st:10,id:10,f:3},
+ {n:'Barra de netherite',v:9200,c:'#4a3f45',st:2,id:2,f:4}
+];
+const BUY=1.25,SELL=.55;
+const mul=i=>Math.min(3,Math.max(.5,Math.sqrt(i.id/Math.max(1,i.st))));
+const buyP=i=>i.v*mul(i)*BUY, sellP=i=>i.v*mul(i)*SELL;
+let wallet=5200, sel=0, mode='buy', q=1;
+const FLOOR=1;
+const locked=it=>mode==='buy'&&it.f>FLOOR;
+const inv={0:320,1:64,4:12,9:1};
+const $=id=>document.getElementById(id);
+
+function icon(el,i){el.style.background=i.c}
+function visible(){return items.map((it,k)=>({it,k})).filter(o=>mode==='buy'?true:(inv[o.k]||0)>0)}
+function drawList(){
+ const vis=visible();
+ if(!vis.find(o=>o.k===sel))sel=vis.length?vis[0].k:0;
+ $('list').innerHTML=vis.map(({it,k})=>{
+  const p=mode==='buy'?buyP(it):sellP(it);
+  if(locked(it))return `<button class="row" role="option" aria-selected="${k===sel}" data-k="${k}" style="opacity:.55"><span class="it" style="background:${it.c}"></span><span class="nm">${it.n}</span><span class="pr" style="font-size:13px;color:#777">Andar ${it.f}</span></button>`;
+  const no=mode==='buy'&&p>wallet;
+  const t=mul(it)>1.05?'<span class="tr up">▲</span>':mul(it)<.95?'<span class="tr dn">▼</span>':'<span class="tr"></span>';
+  const lock='';
+  return `<button class="row" role="option" aria-selected="${k===sel}" data-k="${k}"><span class="it" style="background:${it.c}"></span><span class="nm">${it.n}${lock}</span>${t}<span class="pr${no?' no':''}">${fmt(p)}<small>Col</small></span></button>`}).join('')||'<p style="padding:10px;color:#777">Nada para vender.</p>';
+ drawSide();
+}
+function maxQ(it){
+ if(mode==='buy')return Math.max(1,Math.min(it.st,Math.floor(wallet/buyP(it))||1));
+ return Math.max(1,inv[sel]||0);
+}
+function drawSide(){
+ const it=items[sel];
+ if(q==='max'||q>maxQ(it)) q=Math.min(typeof q==='number'?q:Infinity,maxQ(it));
+ const p=mode==='buy'?buyP(it):sellP(it);
+ icon($('sIc'),it);$('sNm').textContent=it.n;
+ $('sPr').textContent=fmt(p)+' Col cada';
+ $('sStL').textContent=mode==='buy'?'Em estoque':'Você tem';
+ $('sSt').textContent=mode==='buy'?fmt(it.st):fmt(inv[sel]||0);
+ $('sQ').textContent=q;
+ const tot=p*q;
+ $('sTot').textContent=fmt(tot)+' Col';
+ $('sWal').textContent=fmt(wallet)+' Col';
+ $('sideT').textContent=mode==='buy'?'Compra':'Venda';
+ const b=$('buy');b.textContent=mode==='buy'?'Comprar':'Vender';
+ b.disabled=mode==='buy'?(tot>wallet||it.st<q||locked(it)):((inv[sel]||0)<q);
+ if(locked(it)){b.textContent='Só no andar '+it.f;$('sTot').textContent='—'}
+}
+$('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;sel=+r.dataset.k;q=1;drawList()});
+document.querySelectorAll('.qty button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.q;q=v==='max'?maxQ(items[sel]):Math.min(+v,maxQ(items[sel]));drawSide()}));
+function setMode(m){mode=m;q=1;$('tBuy').setAttribute('aria-pressed',m==='buy');$('tSell').setAttribute('aria-pressed',m==='sell');drawList()}
+$('tBuy').addEventListener('click',()=>setMode('buy'));
+$('tSell').addEventListener('click',()=>setMode('sell'));
+$('buy').addEventListener('click',()=>{
+ const it=items[sel];
+ if(mode==='buy'){const t=buyP(it)*q;wallet-=t;it.st-=q;inv[sel]=(inv[sel]||0)+q;$('toast').textContent=`Comprou ${q}× ${it.n} por ${fmt(t)} Col`}
+ else{const t=sellP(it)*q;wallet+=t;it.st+=q;inv[sel]-=q;$('toast').textContent=`Vendeu ${q}× ${it.n} por ${fmt(t)} Col`}
+ q=1;drawList();drawSim();
+});
+
+// escala
+const sc=[['Pedregulho',1],['Tora',8],['Ferro',64],['Ouro',384],['Diamante',2048],['Netherite',9200]];
+const lmax=Math.log10(10000);
+$('scale').innerHTML=sc.map(([n,v])=>`<div class="sbar"><span>${n}</span><span class="track"><i style="width:${Math.max(3,Math.log10(v)/lmax*100)}%"></i></span><span>${fmt(v)} Col</span></div>`).join('');
+
+// simulador
+const simSel=$('simItem');
+const simIdx=[0,4,9];
+simSel.innerHTML=simIdx.map(k=>`<option value="${k}">${items[k].n}</option>`).join('');
+const base=items.map(i=>i.st);
+function stackOf(it){return it.v<=16?64:it.v<=512?16:1}
+function drawSim(){
+ const it=items[+simSel.value];
+ $('gBuy').textContent=fmt(buyP(it));$('gSell').textContent=fmt(sellP(it));
+ $('gMul').textContent=mul(it).toFixed(2).replace('.',',')+'×';
+ const cap=it.id*2;
+ $('gBar').style.width=Math.min(100,it.st/cap*100)+'%';
+ $('gIdeal').style.left='50%';
+ $('gSt').textContent=fmt(it.st);$('gId').textContent=fmt(it.id);
+ const s=stackOf(it);
+ $('bBuy').textContent=`Comprar ${s===1?'1':s}`;$('bSell').textContent=`Vender ${s===1?'1':s}`;
+}
+simSel.addEventListener('change',drawSim);
+$('bBuy').addEventListener('click',()=>{const it=items[+simSel.value];it.st=Math.max(0,it.st-stackOf(it));drawSim();drawList()});
+$('bSell').addEventListener('click',()=>{const it=items[+simSel.value];it.st+=stackOf(it);drawSim();drawList()});
+$('bDay').addEventListener('click',()=>{items.forEach(it=>{it.st=Math.round(it.st+(it.id-it.st)*.15)});drawSim();drawList()});
+$('bReset').addEventListener('click',()=>{items.forEach((it,k)=>it.st=base[k]);drawSim();drawList()});
+
+// andares
+const fl=[[1,'0 a 1.500 blocos','Blocos, comida, madeira, ferro, ferramentas de pedra e ferro (até 64 Col)'],
+ [2,'1.500 a 3.000','Ouro, redstone, lápis, poções básicas, livros encantados simples (até 512)'],
+ [3,'3.000 a 5.000','Diamante, equipamento de diamante, pérola do Ender (até 4.096)'],
+ [4,'5.000 a 8.000','Netherite, drops de chefe, itens raros de dungeon (até 32.768)'],
+ [5,'além de 8.000','Acima disso: só evento, mercador ambulante ou loja de jogador']];
+$('floors').innerHTML=fl.map(([n,d,t])=>`<div class="fl"><div class="n">${n}</div><div class="d"><b>${d}</b><span>${t}</span></div></div>`).join('');
+
+// blocos
+const ico={
+ counter:'<svg viewBox="0 0 52 52"><rect x="4" y="22" width="44" height="24" fill="#8b5a2b"/><rect x="4" y="22" width="44" height="5" fill="#b07a45"/><rect x="9" y="14" width="8" height="8" fill="#e0475b"/><rect x="22" y="15" width="8" height="7" fill="#f2c94c"/><rect x="35" y="13" width="8" height="9" fill="#5fe0d6"/><rect x="4" y="44" width="44" height="2" fill="#5e3b1a"/></svg>',
+ rack:'<svg viewBox="0 0 52 52"><rect x="6" y="6" width="40" height="40" fill="#6b4a2b"/><rect x="10" y="10" width="32" height="32" fill="#8b6340"/><path d="M14 38 L36 16" stroke="#d6dde3" stroke-width="4"/><path d="M14 38l5-1-4-4z" fill="#7a5233"/><path d="M33 13l6 0 0 6z" fill="#d6dde3"/></svg>',
+ dummy:'<svg viewBox="0 0 52 52"><rect x="24" y="38" width="4" height="10" fill="#6b4a2b"/><rect x="14" y="46" width="24" height="3" fill="#6b4a2b"/><rect x="18" y="4" width="16" height="12" fill="#9aa4ad"/><rect x="14" y="17" width="24" height="16" fill="#b9c2ca"/><rect x="17" y="33" width="18" height="6" fill="#8b949c"/></svg>',
+ barrel:'<svg viewBox="0 0 52 52"><rect x="10" y="6" width="32" height="42" rx="4" fill="#8b5a2b"/><rect x="10" y="14" width="32" height="3" fill="#4d4d4d"/><rect x="10" y="37" width="32" height="3" fill="#4d4d4d"/><rect x="17" y="20" width="18" height="13" fill="#8a8a8a"/></svg>',
+ general:'<svg viewBox="0 0 52 52"><rect x="4" y="26" width="44" height="20" fill="#8b5a2b"/><rect x="8" y="6" width="36" height="14" fill="#2a9d8f"/><rect x="8" y="6" width="36" height="3" fill="#53c1b3"/><rect x="24" y="20" width="4" height="6" fill="#5e3b1a"/><rect x="12" y="11" width="28" height="4" fill="#e8f6f3"/></svg>',
+ anvil:'<svg viewBox="0 0 52 52"><path d="M8 18h30c4 0 8 2 8 6H30v6h4v6H16v-6h4v-6H8z" fill="#4d555c"/><path d="M8 18h30c4 0 8 2 8 6" stroke="#7d868e" stroke-width="2" fill="none"/><rect x="14" y="42" width="24" height="4" fill="#3a4046"/><rect x="30" y="6" width="4" height="12" fill="#8b5a2b"/><rect x="25" y="4" width="14" height="5" fill="#9aa4ad"/></svg>',
+ till:'<svg viewBox="0 0 52 52"><rect x="8" y="16" width="36" height="28" fill="#5d6870"/><rect x="8" y="16" width="36" height="5" fill="#7c8890"/><rect x="12" y="34" width="28" height="7" fill="#3f474d"/><circle cx="20" cy="27" r="3.5" fill="#e8b923"/><circle cx="30" cy="27" r="3.5" fill="#c9cdd2"/></svg>'};
+const bl=[['counter','Balcão do Mercador','6 slots, uma pilha por slot','Loja de jogador: poções, comida, materiais. Os itens ficam à vista em cima do balcão.'],
+ ['rack','Suporte de Armas','1 slot, uma arma','Armas e ferramentas especiais, com uma prévia grande do item na tela.'],
+ ['dummy','Manequim de Armadura','4 slots, o conjunto','Vende peça a peça ou o conjunto inteiro com desconto, vestido no manequim.'],
+ ['barrel','Barril de Granel','1 tipo, até 32 pilhas','Blocos de construção em quantidade. A tampa mostra o item.'],
+ ['general','Balcão da Loja Geral','catálogo da cidade','Loja do sistema. Já vem nas vilas, com um aldeão mercador.'],
+ ['anvil','Bigorna do Ferreiro','serviço','Conserta mantendo encantamentos e vende o equipamento base.'],
+ ['till','Caixa','guarda o Col das vendas','Onde você recolhe o que as suas lojas faturaram e de onde sai o salário.']];
+$('blocks').innerHTML=bl.map(([k,n,c,d])=>`<div class="blk">${ico[k]}<div><h3>${n}</h3><div class="cap">${c}</div><p>${d}</p></div></div>`).join('');
+
+// avaliações
+const rv=[[5,'Preço justo, voltarei!'],[4,'Boa variedade, mas faltou pão.'],[2,'Caro demais pelo que é.'],[5,'A Maria sempre tem poção de cura.']];
+$('reviews').innerHTML=rv.map(([s,t])=>`<div class="rv"><span class="st">${'★'.repeat(s)}${'☆'.repeat(5-s)}</span> ${t}</div>`).join('');
+
+// fases
+const ph=[['Valores','Cálculo pelas receitas, datapack, andar de cada item, /market price e missing, preço no tooltip, importar do ProjectE','Se os preços e andares fazem sentido no seu pack'],
+ ['Col e Loja Geral','Carteira, moedas, Balcão da Loja Geral com aldeão mercador, comprar e vender a preço fixo','Vender loot e comprar blocos'],
+ ['Cidades vivas','Cidade por vila e colônia, andares, especialidades, estoque e preço dinâmico, reposição diária','Se viajar vale a pena e o preço reage'],
+ ['Lojas do jogador','Balcão, Suporte de Armas, Manequim, Barril, Carta de Contratação, Caixa, salário, modo dono','Montar sua loja com um aldeão da MCA'],
+ ['Clientes e avaliações','Visitas diárias, teto por cidade, avaliações, reputação','Se a loja rende sem quebrar a economia'],
+ ['Ferreiro e contratos','Conserto, equipamento base, contratos, Baú de Entrega, entrega no armazém da MineColonies','A colônia sem ProjectE'],
+ ['Integrações','Col e avisos no Aincrad UI, câmbio do Vanguard, Cristal do Mercado, Jade e JEI','Tudo junto'],
+ ['Final','Converter o EMC, eventos, mercador ambulante, atendente atrás do balcão, equilíbrio','Remover o ProjectE']];
+$('phases').innerHTML=ph.map(([n,e,t],i)=>`<div class="ph"><div class="k">${i+1}</div><div><b>${n}</b>${e}</div><div class="t"><b>Você testa:</b> ${t}</div></div>`).join('');
+
+// decisões
+const dc=[['Nome do mod','"Aincrad Market" ou outro?'],['Escala','Pedregulho = 1 Col e diamante ≈ 2.000 Col?'],['Margens','Compra +25% e venda -45%, ou mais duras?'],['Andar','Pela distância do spawn ou por chefes derrotados?'],['Salário do atendente','Fixo (20 Col/dia) ou uma porcentagem das vendas?'],['Morte','Não perder nada, perder 10%, ou só as moedas físicas?'],['Multijogador','Se for jogar com amigos, entra um leilão entre jogadores.'],['MineColonies','A colônia tem Loja Geral própria ou só recebe entregas?']];
+$('dec').innerHTML=dc.map(([a,b])=>`<div class="dq"><b>${a}</b><span>${b}</span></div>`).join('');
+
+drawList();drawSim();
+}
+</script>
+</body>
+</html>

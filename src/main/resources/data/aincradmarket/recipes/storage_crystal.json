@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" A ", "AEA", " C "],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "E": { "item": "minecraft:ender_eye" },
+    "C": { "tag": "forge:chests" }
+  },
+  "result": { "item": "aincradmarket:storage_crystal" }
+}

@@ -1,0 +1,12 @@
+{
+  "comment": "Baldes cheios. O ProjectE calcula pelos fluidos; aqui direto: água é grátis, lava custa uma obsidiana, leite 16.",
+  "groups": {
+    "buckets": {
+      "conversions": [
+        { "ingredients": ["minecraft:bucket"], "output": "minecraft:water_bucket" },
+        { "ingredients": ["minecraft:bucket", "minecraft:obsidian"], "output": "minecraft:lava_bucket" },
+        { "ingredients": { "minecraft:bucket": 1, "FAKE|single_emc": 16 }, "output": "minecraft:milk_bucket" }
+      ]
+    }
+  }
+}

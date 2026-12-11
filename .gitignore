@@ -1,0 +1,11 @@
+.gradle/
+build/
+run/
+*.log
+*.gz
+# IDE / ferramentas locais
+.idea/
+*.iml
+.vscode/
+*.class
+.mc_sources/

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "aincradmarket:block/market_counter" },
+    "facing=east":  { "model": "aincradmarket:block/market_counter", "y": 90 },
+    "facing=south": { "model": "aincradmarket:block/market_counter", "y": 180 },
+    "facing=west":  { "model": "aincradmarket:block/market_counter", "y": 270 }
+  }
+}
