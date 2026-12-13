@@ -77,6 +77,8 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
     private Map<Item, Long> builtFrom;
     private int scroll;
     private Entry selected;
+    /** Sell tab: inventory slots marked with Ctrl+click, sold together. */
+    private final java.util.LinkedHashSet<Integer> marked = new java.util.LinkedHashSet<>();
     private int qty = 1;
 
     private int left, top, w, h, bodyTop, bodyBottom, gridX, gridY, cols, rows, detailX, detailW;
@@ -187,6 +189,7 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
         if (tab == t) return;
         tab = t;
         selected = null;
+        marked.clear();
         scroll = 0;
         qty = 1;
         rebuildWidgets();
@@ -256,6 +259,7 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
                         && e.stack().getItem() == selected.stack().getItem()).findFirst().orElse(null);
                 selected = now;
             }
+            marked.removeIf(slot -> list.stream().noneMatch(e -> e.slot() == slot));
         }
         entries = list;
         scroll = Mth.clamp(scroll, 0, maxScroll());
@@ -326,7 +330,8 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
             sellAll.active = !entries.isEmpty();
         } else {
             if (has && qty > selected.stack().getCount()) qty = selected.stack().getCount();
-            action.active = has;
+            action.active = has || !marked.isEmpty();
+            action.setMessage(Component.literal(marked.isEmpty() ? "Vender" : "Vender marcados (" + marked.size() + ")"));
             if (sellAll != null) sellAll.active = has;
         }
     }
@@ -338,6 +343,10 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
     }
 
     private void sell() {
+        if (!marked.isEmpty()) {
+            sellStacks(markedEntries());
+            return;
+        }
         if (selected != null) Network.CHANNEL.sendToServer(Network.Trade.sell(pos, selected.stack().getItem(), selected.slot(), qty));
     }
 
@@ -380,6 +389,16 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) return true;
         Entry e = entryAt(mx, my);
+        if (e != null && tab == Tab.SELL && button == 0 && hasControlDown()) {
+            if (!marked.remove(e.slot())) marked.add(e.slot());
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.4F, 0.4F));
+            updateButtons();
+            return true;
+        }
+        if (e != null && tab == Tab.SELL && button == 0 && hasShiftDown()) {
+            quickSell(e);
+            return true;
+        }
         if (e != null) {
             selected = e;
             qty = tab == Tab.SELL ? e.stack().getCount() : 1;
@@ -388,6 +407,41 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
             return true;
         }
         return false;
+    }
+
+    /** Shift-click in the sell tab: blocks sell at once, other items ask first. */
+    private void quickSell(Entry e) {
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.4F, 0.4F));
+        sellStacks(List.of(e));
+    }
+
+    /** Sells whole stacks. Only blocks go straight through; any other item asks first. */
+    private void sellStacks(List<Entry> list) {
+        if (list.isEmpty()) return;
+        Runnable doSell = () -> {
+            for (Entry e : list)
+                Network.CHANNEL.sendToServer(Network.Trade.sell(pos, e.stack().getItem(), e.slot(), e.stack().getCount()));
+            marked.clear();
+            selected = null;
+        };
+        if (list.stream().allMatch(e -> e.stack().getItem() instanceof net.minecraft.world.item.BlockItem)) {
+            doSell.run();
+            return;
+        }
+        long sum = 0;
+        for (Entry e : list) sum += Values.sellTotal(Values.unit(e.stack()), e.stack().getCount());
+        String what = list.size() == 1
+                ? list.get(0).stack().getCount() + "x " + list.get(0).stack().getHoverName().getString()
+                : list.size() + " pilhas de itens";
+        minecraft.setScreen(new SaoConfirmScreen(this, Component.literal(list.size() == 1 ? "Vender item?" : "Vender itens?"),
+                Component.literal("Vender " + what + " por " + Col.format(sum) + "?"), ok -> {
+            if (ok) doSell.run();
+            minecraft.setScreen(this);
+        }));
+    }
+
+    private List<Entry> markedEntries() {
+        return entries.stream().filter(e -> marked.contains(e.slot())).toList();
     }
 
     @Override
@@ -436,7 +490,7 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
             g.drawString(font, msg, left + 8, top + h - 13, ClientMarket.messageOk() ? GREEN : RED, false);
         } else {
             g.drawString(font, tab == Tab.BUY ? "Clique num item para comprar. Shift + −/+ muda de 16 em 16."
-                    : tab == Tab.SELL ? "Clique num item do inventário para vender."
+                    : tab == Tab.SELL ? "Clique: escolher. Shift+clique: vender. Ctrl+clique: marcar vários."
                     : "O conserto custa o valor que o desgaste tirou do item. Encantamentos ficam.", left + 8, top + h - 13, TEXT_DIM, false);
         }
 
@@ -456,6 +510,7 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
             boolean sel = selected != null && (tab == Tab.BUY
                     ? selected.stack().getItem() == e.stack().getItem() : selected.slot() == e.slot());
             g.fill(x, y, x + 17, y + 17, sel ? ACCENT : hov ? HOVER : SLOT);
+            if (tab == Tab.SELL && marked.contains(e.slot())) g.renderOutline(x, y, 17, 17, 0xFFFFD24A);
             g.renderItem(e.stack(), x + 1, y + 1);
             if (tab != Tab.BUY) g.renderItemDecorations(font, e.stack(), x + 1, y + 1);
             if (tab == Tab.BUY) {
