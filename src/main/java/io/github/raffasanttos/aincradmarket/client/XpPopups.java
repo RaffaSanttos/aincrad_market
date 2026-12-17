@@ -35,6 +35,8 @@ public final class XpPopups {
         final boolean lv;
         long amount;
         long last;
+        /** XP dentro do nível e o total do nível, do último ganho: a barra embaixo do aviso. */
+        long into, next;
 
         Entry(String label, boolean lv) {
             this.label = label;
@@ -44,12 +46,14 @@ public final class XpPopups {
 
     private static final List<Entry> entries = new ArrayList<>();
 
-    public static void add(String label, long amount, boolean lv) {
+    public static void add(String label, long amount, boolean lv, long into, long next) {
         long now = System.currentTimeMillis();
         for (Entry e : entries) {
             if (e.lv == lv && e.label.equals(label) && now - e.last < SHOW_MS) {
                 e.amount += amount;
                 e.last = now;
+                e.into = into;
+                e.next = next;
                 // O que acabou de mudar vai para o topo.
                 entries.remove(e);
                 entries.add(0, e);
@@ -59,6 +63,8 @@ public final class XpPopups {
         Entry e = new Entry(label, lv);
         e.amount = amount;
         e.last = now;
+        e.into = into;
+        e.next = next;
         entries.add(0, e);
         while (entries.size() > MAX) entries.remove(entries.size() - 1);
     }
@@ -80,6 +86,13 @@ public final class XpPopups {
             String amount = "+" + FMT.format(e.amount) + " XP";
             int w = font.width(amount) + 6 + font.width(e.label) + 8;
             g.fill(x - 3, y - 2, x + w - 3, y + 10, (int) (a * 0x90) << 24);
+            // Linha de progresso até o próximo nível, de ponta a ponta do aviso.
+            if (e.next > 0) {
+                float f = Mth.clamp(e.into / (float) e.next, 0, 1);
+                int barW = w - 2;
+                g.fill(x - 1, y + 9, x - 1 + barW, y + 10, (int) (a * 0x50) << 24 | 0x000000);
+                g.fill(x - 1, y + 9, x - 1 + Math.round(barW * f), y + 10, (alpha << 24) | (e.lv ? 0xF0A020 : 0x40C8E8));
+            }
             g.fill(x - 3, y - 2, x - 1, y + 10, (alpha << 24) | (e.lv ? 0xF0A020 : 0x40C8E8));
             g.drawString(font, amount, x + 2, y, (alpha << 24) | (e.lv ? 0xFFD27A : 0xFFFFFF), true);
             g.drawString(font, e.label, x + 2 + font.width(amount) + 6, y, (alpha << 24) | (e.lv ? 0xF0A020 : 0x7FDDF5), true);
