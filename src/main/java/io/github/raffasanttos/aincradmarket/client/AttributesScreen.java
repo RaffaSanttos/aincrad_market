@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.lwjgl.glfw.GLFW;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -28,18 +29,18 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Tela de Atributos e Habilidades únicas, no visual dos menus do SAO (painel claro, chapado, destaque dourado)
- * com a organização do Just Leveling: uma grade de atributos e, ao clicar num deles, a página dele com os bônus
- * passivos e as habilidades únicas que ele abre (com nível e liga/desliga).
- *
- * O tamanho acompanha a janela; a grade troca de 2 para 4 colunas quando sobra largura.
+ * Tela de Atributos no jeito do "Subir de nível" do Dark Souls, com o visual claro dos menus do SAO:
+ * à esquerda, os 8 atributos numa coluna (atual » novo, com - e +); os pontos ficam pendentes até o
+ * jogador confirmar, num popup do SAO. À direita, o atributo selecionado: o que cada efeito vale agora
+ * e o que passa a valer, e as habilidades únicas dele (com liga/desliga).
  */
 public class AttributesScreen extends Screen {
     private static final NumberFormat FMT = NumberFormat.getIntegerInstance(new Locale("pt", "BR"));
-    private static final int HEADER_H = 50, TAB_H = 14;
+    private static final int HEADER_H = 50, TAB_H = 14, BTN = 12;
     private static final int XP_BG = 0xFFDADADA, XP_FILL = 0xFF2ADDF5, XP_FILL2 = 0xFF8AF0FF;
-    private static final int CARD_SHADOW = 0x22000000, LOCKED = 0xFFB8B8B8, ON_GLOW = 0xFFF5C24A, OFF_RING = 0xFFC8C8C8;
-    private static final int BLUE = 0xFF2A8FC4;
+    private static final int LOCKED = 0xFFB8B8B8, ON_GLOW = 0xFFF5C24A, OFF_RING = 0xFFC8C8C8;
+    private static final int BLUE = 0xFF2A8FC4, SELECT = 0xFFFFF1CC;
+    private static final String ARROW = "»";
 
     private static final Map<AttributeType, ItemStack> ICONS = new EnumMap<>(AttributeType.class);
 
@@ -54,20 +55,27 @@ public class AttributesScreen extends Screen {
         ICONS.put(AttributeType.OFI, new ItemStack(Items.IRON_PICKAXE));
     }
 
+    /** Lembra o atributo selecionado entre aberturas da tela. */
+    private static AttributeType lastSelected = AttributeType.VIG;
+
     private final Screen parent;
     private final boolean animateOpen;
-    /** null = grade de atributos; senão, a página do atributo. */
-    private AttributeType page;
+    private AttributeType selected = lastSelected;
+    /** Pontos distribuídos mas ainda não confirmados, por atributo. */
+    private final int[] pending = new int[AttributeType.values().length];
+
     private int px, py, pw, ph;
+    private int lx, lw, rx, rw, bodyY, bodyBottom, listTop, rowH;
+    private int tileX0 = -1, tileY = -1;
     /** Animações por tempo real (ms), não por tick: ficam suaves em qualquer FPS. */
-    private long openedAt = -1, pageAt, lastFrame;
+    private long openedAt = -1, selectAt, lastFrame;
     private float dt;
-    private int cols, cardW, cardH;
-    private final float[] hover = new float[AttributeType.values().length];
+    private float barY = -1, shownProgress = -1;
+    private final float[] rowHover = new float[AttributeType.values().length];
     private final float[] tileHover = new float[UniqueSkill.values().length];
-    private float shownProgress = -1;
     private UniqueSkill focused;
-    private final List<FlatButton> spendButtons = new ArrayList<>();
+    private final List<FlatButton> minus = new ArrayList<>(), plus = new ArrayList<>();
+    private FlatButton confirm, clear;
 
     public AttributesScreen(Screen parent) {
         this(parent, true);
@@ -85,57 +93,52 @@ public class AttributesScreen extends Screen {
     @Override
     protected void init() {
         clearWidgets();
-        spendButtons.clear();
-        pw = Mth.clamp(width - 40, 300, 460);
-        ph = Mth.clamp(height - 40, 230, 320);
+        minus.clear();
+        plus.clear();
+        pw = Mth.clamp(width - 40, 320, 500);
+        ph = Mth.clamp(height - 40, 240, 330);
         px = (width - pw) / 2;
         py = Math.max(TAB_H + 4, (height - ph) / 2 + TAB_H / 2);
 
-        // Abas no topo, como as do JL, mas chapadas no estilo SAO.
-        int tx = px;
-        FlatButton attrTab = new FlatButton(tx, py - TAB_H, 64, TAB_H, Component.literal("Atributos"), () -> openPage(null)).selected(true);
-        addRenderableWidget(attrTab);
-        tx += 66;
+        // Abas no topo, chapadas no estilo SAO.
+        addRenderableWidget(new FlatButton(px, py - TAB_H, 64, TAB_H, Component.literal("Atributos"), () -> {}).selected(true));
+        if (ClientProgression.canOpenSkills()) {
+            addRenderableWidget(new FlatButton(px + 66, py - TAB_H, 64, TAB_H, Component.literal("Árvores"), () -> {
+                click(1.0F);
+                if (minecraft != null) minecraft.setScreen(new SkillTreeScreen(parent, false));
+            }));
+        }
         // Voltar: ao menu de onde a tela foi aberta (o do Aincrad UI) ou, pela tecla I, fecha.
         Component backLabel = Component.literal(parent != null ? "‹ Menu" : "Fechar ✕");
         addRenderableWidget(new FlatButton(px + pw - 64, py - TAB_H, 64, TAB_H, backLabel, () -> {
             click(0.9F);
             onClose();
         }));
-        if (ClientProgression.canOpenSkills()) {
-            addRenderableWidget(new FlatButton(tx, py - TAB_H, 64, TAB_H, Component.literal("Árvores"), () -> {
-                click(1.0F);
-                if (minecraft != null) minecraft.setScreen(new SkillTreeScreen(parent, false));
-            }));
-        }
 
-        int bodyY = py + HEADER_H + 6, bodyH = ph - HEADER_H - 22;
-        if (page == null) {
-            // 2 colunas largas (como no JL); 4 só quando falta altura e sobra largura.
-            cols = (bodyH >= 4 * 36 + 18 || pw < 430) ? 2 : 4;
-            int rows = (AttributeType.values().length + cols - 1) / cols;
-            cardW = (pw - 16 - (cols - 1) * 6) / cols;
-            cardH = Mth.clamp((bodyH - (rows - 1) * 6) / rows, 30, 54);
-            for (AttributeType t : AttributeType.values()) {
-                int[] r = cardRect(t.ordinal());
-                FlatButton b = new FlatButton(r[0] + cardW - 18, r[1] + 4, 14, 12, Component.literal("+"), () -> spend(t, hasShiftDown() ? 10 : 1));
-                spendButtons.add(addRenderableWidget(b));
-            }
-        } else {
-            addRenderableWidget(new FlatButton(px + 8, bodyY, 16, 14, Component.literal("‹"), () -> openPage(null)));
-            int bx = px + pw - 8;
-            for (int n : new int[]{10, 5, 1}) {
-                int w = n == 1 ? 22 : 28;
-                bx -= w;
-                FlatButton b = new FlatButton(bx, bodyY, w, 14, Component.literal("+" + n), () -> spend(page, n));
-                spendButtons.add(addRenderableWidget(b));
-                bx -= 3;
-            }
-            if (focused == null || focused.attribute != page) {
-                List<UniqueSkill> list = UniqueSkill.of(page);
-                focused = list.isEmpty() ? null : list.get(0);
-            }
+        bodyY = py + HEADER_H + 6;
+        bodyBottom = py + ph - 18;
+        lx = px + 8;
+        lw = Mth.clamp(pw * 46 / 100, 170, 230);
+        rx = lx + lw + 6;
+        rw = px + pw - 8 - rx;
+        listTop = bodyY + 32;
+        int btnY = bodyBottom - 18;
+        rowH = Mth.clamp((btnY - 4 - listTop) / AttributeType.values().length, 13, 20);
+
+        for (AttributeType t : AttributeType.values()) {
+            int y = rowY(t.ordinal()) + (rowH - BTN) / 2;
+            int plusX = lx + lw - 4 - BTN, minusX = plusX - BTN - 2;
+            minus.add(addRenderableWidget(new FlatButton(minusX, y, BTN, BTN, Component.literal("-"), () -> adjust(t, hasShiftDown() ? -10 : -1))));
+            plus.add(addRenderableWidget(new FlatButton(plusX, y, BTN, BTN, Component.literal("+"), () -> adjust(t, hasShiftDown() ? 10 : 1))));
         }
+        int half = (lw - 12) / 2;
+        confirm = addRenderableWidget(new FlatButton(lx + 4, btnY, half, 14, Component.literal("Confirmar"), this::askConfirm));
+        clear = addRenderableWidget(new FlatButton(lx + 8 + half, btnY, half, 14, Component.literal("Limpar"), () -> {
+            if (pendingTotal() > 0) click(0.8F);
+            java.util.Arrays.fill(pending, 0);
+            refresh();
+        }));
+
         refresh();
         if (openedAt < 0) {
             openedAt = animateOpen ? net.minecraft.Util.getMillis() : 0;
@@ -143,40 +146,81 @@ public class AttributesScreen extends Screen {
         }
     }
 
-    private int[] cardRect(int i) {
-        int col = i % cols, row = i / cols;
-        int x = px + 8 + col * (cardW + 6);
-        int y = py + HEADER_H + 6 + row * (cardH + 6);
-        return new int[]{x, y};
+    private int rowY(int i) {
+        return listTop + i * rowH;
     }
 
-    private void openPage(AttributeType t) {
-        if (page == t) return;
-        page = t;
-        pageAt = net.minecraft.Util.getMillis();
-        click(1.2F);
-        init();
-    }
-
-    /** Chamado quando o servidor manda o estado novo. */
+    /** Chamado quando o servidor manda o estado novo (e depois de cada mudança local). */
     public void refresh() {
-        boolean can = ClientProgression.active() && ClientProgression.attributePoints() > 0;
-        for (FlatButton b : spendButtons) b.active = can;
+        boolean on = ClientProgression.active();
+        long left = ClientProgression.attributePoints() - pendingTotal();
+        if (left < 0) java.util.Arrays.fill(pending, 0); // os pontos mudaram no servidor: recomeça
+        left = ClientProgression.attributePoints() - pendingTotal();
+        for (int i = 0; i < pending.length; i++) {
+            if (i < plus.size()) plus.get(i).active = on && left > 0;
+            if (i < minus.size()) minus.get(i).active = on && pending[i] > 0;
+        }
+        if (confirm != null) confirm.active = on && pendingTotal() > 0;
+        if (clear != null) clear.active = on && pendingTotal() > 0;
     }
 
-    private void spend(AttributeType t, int n) {
-        ClientProgression.spendAttribute(t.ordinal(), n);
+    private int pendingTotal() {
+        int s = 0;
+        for (int p : pending) s += p;
+        return s;
+    }
+
+    private void adjust(AttributeType t, int n) {
+        select(t);
+        int i = t.ordinal();
+        long left = ClientProgression.attributePoints() - pendingTotal();
+        int next = (int) Mth.clamp((long) pending[i] + n, 0, pending[i] + Math.max(0, left));
+        if (next == pending[i]) {
+            click(0.6F);
+            return;
+        }
+        pending[i] = next;
         if (minecraft != null)
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2F, 0.4F));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), n > 0 ? 1.5F : 1.1F, 0.35F));
+        refresh();
+    }
+
+    private void select(AttributeType t) {
+        if (selected == t) return;
+        selected = t;
+        lastSelected = t;
+        selectAt = net.minecraft.Util.getMillis();
+        List<UniqueSkill> list = UniqueSkill.of(t);
+        focused = list.isEmpty() ? null : list.get(0);
+    }
+
+    private void askConfirm() {
+        if (pendingTotal() <= 0 || minecraft == null) return;
+        List<String> parts = new ArrayList<>();
+        for (AttributeType t : AttributeType.values())
+            if (pending[t.ordinal()] > 0) parts.add(pending[t.ordinal()] + " em " + t.displayName);
+        String list = parts.size() == 1 ? parts.get(0)
+                : String.join(", ", parts.subList(0, parts.size() - 1)) + " e " + parts.get(parts.size() - 1);
+        Component msg = Component.literal("Colocar " + list + "? Depois de confirmar, os pontos não voltam.");
+        minecraft.setScreen(new SaoConfirmScreen(this, Component.literal("Gastar pontos"), msg, yes -> {
+            if (yes) commit();
+            minecraft.setScreen(this);
+        }));
+    }
+
+    private void commit() {
+        for (AttributeType t : AttributeType.values()) {
+            int n = pending[t.ordinal()];
+            if (n > 0) ClientProgression.spendAttribute(t.ordinal(), n);
+        }
+        java.util.Arrays.fill(pending, 0);
+        if (minecraft != null)
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.3F, 0.5F));
     }
 
     private void click(float pitch) {
         if (minecraft != null)
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), pitch, 0.4F));
-    }
-
-    @Override
-    public void tick() {
     }
 
     // ---------------------------------------------------------------- desenho
@@ -194,49 +238,40 @@ public class AttributesScreen extends Screen {
         g.pose().scale(scale, scale, 1F);
         g.pose().translate(-width / 2F, -height / 2F, 0F);
 
-        // Painel
         g.fill(px + 3, py + 3, px + pw + 3, py + ph + 3, 0x30000000);
         round(g, px, py, pw, ph, MarketScreen.PANEL);
         g.fill(px, py, px + pw, py + HEADER_H, MarketScreen.HEADER);
         g.fill(px + 6, py + HEADER_H, px + pw - 6, py + HEADER_H + 1, MarketScreen.LINE);
 
+        List<Component> tip = null;
         if (!ClientProgression.active()) {
-            drawHeaderPlain(g);
+            g.drawString(font, title, px + (pw - font.width(title)) / 2, py + 8, MarketScreen.TEXT, false);
             Component off = Component.literal("O LV próprio está desligado neste mundo.");
             g.drawString(font, off, px + (pw - font.width(off)) / 2, py + HEADER_H + 20, MarketScreen.RED, false);
+        } else {
+            drawHeader(g);
+            drawList(g, mx, my);
+            float slide = 1F - ease(Mth.clamp((now - selectAt) / 180F, 0F, 1F));
+            g.pose().pushPose();
+            g.pose().translate(slide * 10F, 0F, 0F);
+            tip = drawDetail(g, mx, my);
             g.pose().popPose();
-            super.render(g, mx, my, pt);
-            return;
+            String hint = "Setas: escolher e distribuir  •  Shift: 10 pontos  •  Enter: confirmar";
+            fit(g, hint, px + 8, py + ph - 13, pw - 16, MarketScreen.TEXT_DIM, true);
         }
-        drawHeader(g, pt);
-
-        float slide = 1F - ease(Mth.clamp((now - pageAt) / 200F, 0F, 1F));
-        g.pose().pushPose();
-        g.pose().translate((page == null ? -1 : 1) * slide * 16F, 0F, 0F);
-        List<Component> tip = page == null ? drawGrid(g, mx, my, pt) : drawPage(g, mx, my, pt);
-        g.pose().popPose();
-
-        String hint = page == null ? "Clique num atributo para ver as habilidades  •  Shift + [+]: +10"
-                : "Clique numa habilidade para ligar ou desligar";
-        g.drawString(font, hint, px + (pw - font.width(hint)) / 2, py + ph - 13, MarketScreen.TEXT_DIM, false);
         g.pose().popPose();
 
         super.render(g, mx, my, pt);
         if (tip != null && !tip.isEmpty()) g.renderComponentTooltip(font, tip, mx, my);
     }
 
-    private void drawHeaderPlain(GuiGraphics g) {
-        g.drawString(font, title, px + (pw - font.width(title)) / 2, py + 8, MarketScreen.TEXT, false);
-    }
-
-    private void drawHeader(GuiGraphics g, float pt) {
+    private void drawHeader(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         int x = px + 10, y = py + 8;
         if (mc.player != null) {
             g.fill(x - 1, y - 1, x + 25, y + 25, MarketScreen.LINE);
             PlayerFaceRenderer.draw(g, mc.player.getSkinTextureLocation(), x, y, 24);
-            String name = mc.player.getGameProfile().getName();
-            g.drawString(font, name, x + 32, y + 1, MarketScreen.TEXT, false);
+            g.drawString(font, mc.player.getGameProfile().getName(), x + 32, y + 1, MarketScreen.TEXT, false);
         }
         g.pose().pushPose();
         g.pose().translate(x + 32, y + 12, 0);
@@ -244,23 +279,21 @@ public class AttributesScreen extends Screen {
         g.drawString(font, "LV " + FMT.format(ClientProgression.level()), 0, 0, MarketScreen.GOLD, false);
         g.pose().popPose();
 
-        // Pontos: atributo e habilidade (gerais livres)
+        long left = ClientProgression.attributePoints() - pendingTotal();
         int cx = px + pw - 10;
         cx = chip(g, cx, y, "Habilidade " + FMT.format(ClientProgression.skillPoints()), ClientProgression.skillPoints() > 0 ? BLUE : MarketScreen.TEXT_DIM);
-        chip(g, cx - 4, y, "Atributo " + FMT.format(ClientProgression.attributePoints()),
-                ClientProgression.attributePoints() > 0 ? MarketScreen.GOLD : MarketScreen.TEXT_DIM);
+        chip(g, cx - 4, y, "Atributo " + FMT.format(left), left > 0 ? MarketScreen.GOLD : MarketScreen.TEXT_DIM);
 
-        // Barra de XP com animação até o valor real
         float target = ClientProgression.progress();
         if (shownProgress < 0 || shownProgress > target + 0.001F) shownProgress = target;
         shownProgress = Mth.lerp(1F - (float) Math.exp(-dt * 6), shownProgress, target);
-        int barX = px + 10, barW = pw - 20, barY = py + HEADER_H - 10;
-        g.fill(barX, barY, barX + barW, barY + 4, XP_BG);
+        int barX = px + 10, barW = pw - 20, by = py + HEADER_H - 10;
+        g.fill(barX, by, barX + barW, by + 4, XP_BG);
         int fill = (int) (barW * shownProgress);
-        g.fill(barX, barY, barX + fill, barY + 4, XP_FILL);
-        g.fill(barX, barY, barX + fill, barY + 1, XP_FILL2);
+        g.fill(barX, by, barX + fill, by + 4, XP_FILL);
+        g.fill(barX, by, barX + fill, by + 1, XP_FILL2);
         String xp = FMT.format(ClientProgression.xp()) + " / " + FMT.format(ClientProgression.xpNext()) + " XP";
-        g.drawString(font, xp, px + pw - 10 - font.width(xp), barY - 10, MarketScreen.TEXT_DIM, false);
+        g.drawString(font, xp, px + pw - 10 - font.width(xp), by - 10, MarketScreen.TEXT_DIM, false);
     }
 
     /** Etiqueta de pontos alinhada à direita em {@code right}; devolve a borda esquerda. */
@@ -272,161 +305,158 @@ public class AttributesScreen extends Screen {
         return right - w;
     }
 
-    private List<Component> drawGrid(GuiGraphics g, int mx, int my, float pt) {
-        List<Component> tip = null;
+    /** Coluna da esquerda: pontos, os 8 atributos (atual » novo) e Confirmar/Limpar. */
+    private void drawList(GuiGraphics g, int mx, int my) {
+        round(g, lx, bodyY, lw, bodyBottom - bodyY, MarketScreen.WHITE);
+
+        // Pontos: livres agora » depois de confirmar
+        long have = ClientProgression.attributePoints();
+        long after = have - pendingTotal();
+        int valRight = lx + lw - 6 - 2 * BTN - 4;
+        int beforeRight = valRight - 30;
+        g.drawString(font, "Pontos", lx + 6, bodyY + 6, MarketScreen.TEXT, false);
+        pair(g, FMT.format(have), FMT.format(after), beforeRight, valRight, bodyY + 6, after != have ? MarketScreen.RED : MarketScreen.TEXT);
+
+        g.drawString(font, "Atributos", lx + 6, bodyY + 20, MarketScreen.GOLD, false);
+        g.fill(lx + 4, listTop - 2, lx + lw - 4, listTop - 1, MarketScreen.LINE);
+
+        // Faixa de seleção que desliza até a linha escolhida
+        float targetY = rowY(selected.ordinal());
+        if (barY < 0) barY = targetY;
+        barY = approach(barY, targetY);
+        int sy = Math.round(barY);
+        g.fill(lx + 2, sy, lx + lw - 2, sy + rowH, SELECT);
+        g.fill(lx + 2, sy, lx + 4, sy + rowH, MarketScreen.ACCENT);
+
         for (AttributeType t : AttributeType.values()) {
             int i = t.ordinal();
-            int[] r = cardRect(i);
-            int x = r[0], y = r[1];
-            boolean over = mx >= x && mx < x + cardW && my >= y && my < y + cardH && !overButton(mx, my);
-            hover[i] = approach(hover[i], over ? 1F : 0F);
-            float h = hover[i];
-            int lift = Math.round(h * 1.5F);
+            int y = rowY(i);
+            boolean over = mx >= lx && mx < valRight + 2 && my >= y && my < y + rowH;
+            rowHover[i] = approach(rowHover[i], over && t != selected ? 1F : 0F);
+            if (rowHover[i] > 0.02F) g.fill(lx + 2, y, lx + lw - 2, y + rowH, (Math.round(0x40 * rowHover[i]) << 24) | 0xF5C24A);
+
+            int ty = y + (rowH - 8) / 2;
+            item(g, ICONS.get(t), lx + 7, y + (rowH - 12) / 2, 0.75F);
+            fit(g, t.displayName, lx + 22, ty, beforeRight - 22 - (lx + 22), t == selected ? MarketScreen.TEXT : MarketScreen.TEXT, false);
+
             int level = ClientProgression.attribute(i);
-
-            g.fill(x + 1, y + 2, x + cardW + 1, y + cardH + 2, CARD_SHADOW);
-            round(g, x, y - lift, cardW, cardH, over ? MarketScreen.HOVER : MarketScreen.WHITE);
-            int stripe = 2 + Math.round(h * 2);
-            g.fill(x, y - lift + 1, x + stripe, y - lift + cardH - 1, MarketScreen.ACCENT);
-
-            int iy = y - lift + (cardH - 20) / 2;
-            item(g, ICONS.get(t), x + stripe + 4, iy, 1.25F);
-            int tx = x + stripe + 28;
-            g.drawString(font, t.name(), tx, y - lift + 5, MarketScreen.GOLD, false);
-            if (cardH >= 40) fit(g, t.displayName, tx, y - lift + 16, cardW - (tx - x) - 24, MarketScreen.TEXT_DIM);
-            if (cardH >= 48 && cardW >= 170) {
-                fit(g, summary(t, level), tx, y - lift + 27, cardW - (tx - x) - 8, level > 0 ? MarketScreen.GREEN : MarketScreen.TEXT_DIM);
-            }
-
-            // valor grande
-            g.pose().pushPose();
-            String v = FMT.format(level);
-            float s = 1.5F;
-            g.pose().translate(x + cardW - 22 - font.width(v) * s, y - lift + cardH - 8 * s - 5, 0);
-            g.pose().scale(s, s, 1F);
-            g.drawString(font, v, 0, 0, MarketScreen.TEXT, false);
-            g.pose().popPose();
-
-            // habilidades únicas: um ponto por habilidade (cheio = aberta)
-            int dx = tx;
-            int dy = y - lift + cardH - 8;
-            for (UniqueSkill u : UniqueSkill.of(t)) {
-                boolean open = ClientProgression.uniqueUnlocked(u);
-                int c = open ? (ClientProgression.uniqueEnabled(u) ? ON_GLOW : OFF_RING) : LOCKED;
-                g.fill(dx, dy, dx + 4, dy + 4, open ? c : MarketScreen.LINE);
-                if (!open) g.fill(dx + 1, dy + 1, dx + 3, dy + 3, MarketScreen.WHITE);
-                dx += 6;
-            }
-            // eficiência do próximo ponto (soft cap)
-            double eff = Attributes.nextPointEfficiency(level);
-            int barW = cardW - stripe - 4;
-            g.fill(x + stripe + 2, y - lift + cardH - 2, x + stripe + 2 + (int) (barW * eff), y - lift + cardH - 1,
-                    eff >= 0.99 ? MarketScreen.GREEN : eff >= 0.5 ? MarketScreen.ACCENT : 0xFFE08040);
-
-            if (over) tip = attributeTooltip(t);
+            int p = pending[i];
+            pair(g, FMT.format(level), FMT.format(level + p), beforeRight, valRight, ty, p > 0 ? BLUE : MarketScreen.TEXT);
         }
-        return tip;
     }
 
-    private boolean overButton(int mx, int my) {
-        for (FlatButton b : spendButtons) if (b.isMouseOver(mx, my)) return true;
-        return false;
+    /** "antes » depois" com os números alinhados à direita nas duas colunas. */
+    private void pair(GuiGraphics g, String before, String after, int beforeRight, int afterRight, int y, int afterColor) {
+        g.drawString(font, before, beforeRight - font.width(before), y, MarketScreen.TEXT_DIM, false);
+        int mid = (beforeRight + afterRight - font.width(after)) / 2;
+        g.drawString(font, ARROW, mid - font.width(ARROW) / 2 + 2, y, MarketScreen.TEXT_DIM, false);
+        g.drawString(font, after, afterRight - font.width(after), y, afterColor, false);
     }
 
-    private List<Component> drawPage(GuiGraphics g, int mx, int my, float pt) {
-        AttributeType t = page;
-        int level = ClientProgression.attribute(t.ordinal());
-        int top = py + HEADER_H + 6;
+    /** Coluna da direita: o atributo selecionado, os efeitos (agora » depois) e as habilidades únicas. */
+    private List<Component> drawDetail(GuiGraphics g, int mx, int my) {
+        AttributeType t = selected;
+        int i = t.ordinal();
+        int level = ClientProgression.attribute(i);
+        int next = level + pending[i];
+        int bottom = bodyBottom;
+        round(g, rx, bodyY, rw, bottom - bodyY, MarketScreen.WHITE);
 
-        // Cabeçalho do atributo
-        item(g, ICONS.get(t), px + 30, top - 3, 1.25F);
-        g.drawString(font, t.displayName, px + 54, top, MarketScreen.TEXT, false);
-        String sub = t.name() + " " + FMT.format(level) + "  •  rende " + Math.round(Attributes.nextPointEfficiency(level) * 100) + "%";
-        g.drawString(font, sub, px + 54, top + 10, MarketScreen.TEXT_DIM, false);
+        int y = bodyY + 6;
+        item(g, ICONS.get(t), rx + 6, y - 1, 1.25F);
+        g.drawString(font, t.displayName, rx + 30, y, MarketScreen.TEXT, false);
+        String sub = t.name() + " " + FMT.format(level) + (next != level ? " " + ARROW + " " + FMT.format(next) : "")
+                + "  •  próximo ponto rende " + Math.round(Attributes.nextPointEfficiency(next) * 100) + "%";
+        fit(g, sub, rx + 30, y + 10, rw - 36, MarketScreen.TEXT_DIM, false);
+        fit(g, t.summary, rx + 6, y + 24, rw - 12, MarketScreen.TEXT_DIM, false);
 
-        int colY = top + 26;
-        int leftW = (pw - 24) * 9 / 20;
-        int lx = px + 8, rx = lx + leftW + 8, rw = pw - 16 - leftW - 8;
-        int colH = py + ph - 18 - colY;
-
-        // Bônus passivos
-        round(g, lx, colY, leftW, colH, MarketScreen.WHITE);
-        g.drawString(font, "Bônus passivos", lx + 6, colY + 5, MarketScreen.GOLD, false);
-        int ly = colY + 18;
+        // Efeitos: o bônus que este atributo dá agora » depois de confirmar
+        y += 38;
+        g.drawString(font, "Efeitos", rx + 6, y, MarketScreen.GOLD, false);
+        g.fill(rx + 4, y + 10, rx + rw - 4, y + 11, MarketScreen.LINE);
+        y += 14;
+        int afterRight = rx + rw - 6, beforeRight = afterRight - 40;
         boolean any = false;
         for (Attributes.Effect fx : Attributes.effects()) {
             if (fx.type() != t || fx.resolve() == null) continue;
+            if (y > bottom - 60) break;
             any = true;
             double now = Attributes.effective(level) * fx.perPoint();
-            double next = Attributes.effective(level + 1) * fx.perPoint() - now;
-            String val = format(fx, now);
-            g.drawString(font, val, lx + 6, ly, level > 0 ? MarketScreen.GREEN : MarketScreen.TEXT_DIM, false);
-            fit(g, name(fx).getString(), lx + 10 + font.width(val), ly, leftW - 16 - font.width(val), MarketScreen.TEXT);
-            g.drawString(font, "próximo " + format(fx, next), lx + 10 + font.width(val), ly + 9, MarketScreen.TEXT_DIM, false);
-            ly += 21;
-            if (ly > colY + colH - 12) break;
+            double then = Attributes.effective(next) * fx.perPoint();
+            fit(g, name(fx).getString(), rx + 6, y, beforeRight - 44 - (rx + 6), MarketScreen.TEXT, false);
+            pair(g, format(fx, now), format(fx, then), beforeRight, afterRight, y, then != now ? BLUE : MarketScreen.TEXT);
+            y += 11;
         }
-        if (!any) g.drawString(font, "Nenhum efeito (mods ausentes?)", lx + 6, ly, MarketScreen.TEXT_DIM, false);
+        if (!any) {
+            g.drawString(font, "Nenhum efeito (mods ausentes?)", rx + 6, y, MarketScreen.TEXT_DIM, false);
+            y += 11;
+        }
 
         // Habilidades únicas
-        round(g, rx, colY, rw, colH, MarketScreen.WHITE);
-        g.drawString(font, "Habilidades únicas", rx + 6, colY + 5, MarketScreen.GOLD, false);
         List<UniqueSkill> skills = UniqueSkill.of(t);
-        int tile = 26, gap = 6;
-        int tx = rx + 8, ty = colY + 18;
         List<Component> tip = null;
+        tileX0 = -1;
+        if (skills.isEmpty()) return null;
+        y += 4;
+        g.drawString(font, "Habilidades únicas", rx + 6, y, MarketScreen.GOLD, false);
+        g.fill(rx + 4, y + 10, rx + rw - 4, y + 11, MarketScreen.LINE);
+        int tile = 22, gap = 5;
+        tileX0 = rx + 6;
+        tileY = y + 14;
+        int tx = tileX0;
+        if (focused == null || focused.attribute != t) focused = skills.get(0);
         for (UniqueSkill u : skills) {
-            boolean over = mx >= tx && mx < tx + tile && my >= ty && my < ty + tile;
+            boolean over = mx >= tx && mx < tx + tile && my >= tileY && my < tileY + tile;
             if (over) focused = u;
             tileHover[u.ordinal()] = approach(tileHover[u.ordinal()], over ? 1F : 0F);
-            drawTile(g, u, level, tx, ty, tile, tileHover[u.ordinal()], u == focused);
-            if (over) tip = skillTooltip(u, level);
+            drawTile(g, u, level, next, tx, tileY, tile, tileHover[u.ordinal()], u == focused);
+            if (over) tip = skillTooltip(u, next);
             tx += tile + gap;
         }
 
         // Detalhe da habilidade em foco
-        if (focused != null) {
-            int dy = ty + tile + 10;
-            g.fill(rx + 6, dy - 4, rx + rw - 6, dy - 3, MarketScreen.LINE);
-            boolean open = ClientProgression.uniqueUnlocked(focused);
-            boolean on = ClientProgression.uniqueEnabled(focused);
-            g.drawString(font, focused.displayName, rx + 6, dy, MarketScreen.TEXT, false);
-            String state = !open ? "Requer " + t.name() + " " + focused.requirement
-                    : (on ? "Ligada" : "Desligada") + "  •  Lv " + FMT.format(focused.skillLevel(level));
-            g.drawString(font, state, rx + 6, dy + 10, !open ? MarketScreen.RED : on ? MarketScreen.GREEN : MarketScreen.TEXT_DIM, false);
-            int wy = dy + 24;
-            for (FormattedCharSequence line : font.split(FormattedText.of(focused.describe(level)), rw - 12)) {
-                if (wy > colY + colH - 10) break;
-                g.drawString(font, line, rx + 6, wy, MarketScreen.TEXT, false);
-                wy += 10;
-            }
-            if (!open && level < focused.requirement) {
-                String need = "Faltam " + (focused.requirement - level) + " pontos";
-                if (wy + 2 <= colY + colH - 10) g.drawString(font, need, rx + 6, wy + 2, MarketScreen.TEXT_DIM, false);
-            }
+        int dy = tileY + tile + 5;
+        if (dy + 18 > bottom) return tip;
+        boolean open = ClientProgression.uniqueUnlocked(focused);
+        boolean opensNow = !open && next >= focused.requirement;
+        boolean on = ClientProgression.uniqueEnabled(focused);
+        g.drawString(font, focused.displayName, rx + 6, dy, MarketScreen.TEXT, false);
+        String state = opensNow ? "Abre ao confirmar"
+                : !open ? "Requer " + t.name() + " " + focused.requirement + "  •  faltam " + (focused.requirement - next)
+                : (on ? "Ligada" : "Desligada") + "  •  Lv " + FMT.format(focused.skillLevel(next));
+        int stateColor = opensNow ? BLUE : !open ? MarketScreen.RED : on ? MarketScreen.GREEN : MarketScreen.TEXT_DIM;
+        fit(g, state, rx + 6, dy + 10, rw - 12, stateColor, false);
+        int wy = dy + 22;
+        for (FormattedCharSequence line : font.split(FormattedText.of(focused.describe(next)), rw - 12)) {
+            if (wy > bottom - 10) break;
+            g.drawString(font, line, rx + 6, wy, MarketScreen.TEXT, false);
+            wy += 10;
         }
         return tip;
     }
 
-    private void drawTile(GuiGraphics g, UniqueSkill u, int level, int x, int y, int size, float h, boolean focus) {
+    private void drawTile(GuiGraphics g, UniqueSkill u, int level, int next, int x, int y, int size, float h, boolean focus) {
         boolean open = ClientProgression.uniqueUnlocked(u);
+        boolean opensNow = !open && next >= u.requirement;
         boolean on = ClientProgression.uniqueEnabled(u);
-        int ring = !open ? LOCKED : on ? ON_GLOW : OFF_RING;
+        int ring = opensNow ? BLUE : !open ? LOCKED : on ? ON_GLOW : OFF_RING;
         int lift = Math.round(h * 1.5F);
         y -= lift;
         if (focus || h > 0.05F) g.fill(x - 2, y - 2, x + size + 2, y + size + 2, (Math.round(0x60 * Math.max(h, focus ? 0.6F : 0)) << 24) | 0xF5C24A);
         round(g, x, y, size, size, ring);
         g.fill(x + 2, y + 2, x + size - 2, y + size - 2, open ? (on ? 0xFFFFF6DA : 0xFFF2F2F2) : 0xFFE4E4E4);
-        item(g, stack(u), x + (size - 16) / 2, y + (size - 16) / 2 - 1, 1F);
-        if (!open) {
+        item(g, stack(u), x + (size - 16) / 2, y + (size - 16) / 2, 1F);
+        if (!open && !opensNow) {
             g.fill(x + 2, y + 2, x + size - 2, y + size - 2, 0x99E4E4E4);
+            // Requisito pequeno no canto, para não cobrir o ícone
             String req = String.valueOf(u.requirement);
             g.pose().pushPose();
-            g.pose().translate(0, 0, 200);
-            g.drawString(font, req, x + size - 2 - font.width(req), y + size - 9, MarketScreen.RED, false);
+            g.pose().translate(x + size - 1, y + size - 6, 200);
+            g.pose().scale(0.6F, 0.6F, 1F);
+            g.drawString(font, req, -font.width(req), 0, MarketScreen.RED, false);
             g.pose().popPose();
-        } else {
-            String lv = "Lv" + u.skillLevel(level);
+        } else if (open) {
+            String lv = "Lv" + u.skillLevel(next);
             g.pose().pushPose();
             g.pose().translate(x + size - 1, y + size - 6, 200);
             g.pose().scale(0.6F, 0.6F, 1F);
@@ -450,19 +480,20 @@ public class AttributesScreen extends Screen {
 
     /**
      * Texto numa largura fixa: encolhe até 70% para caber inteiro; só se nem assim couber, corta com "…".
-     * O texto menor fica centrado na mesma linha.
+     * {@code center} centraliza o texto na largura.
      */
-    private void fit(GuiGraphics g, String text, int x, int y, int maxW, int color) {
+    private void fit(GuiGraphics g, String text, int x, int y, int maxW, int color, boolean center) {
         int w = font.width(text);
         if (w <= maxW) {
-            g.drawString(font, text, x, y, color, false);
+            g.drawString(font, text, center ? x + (maxW - w) / 2 : x, y, color, false);
             return;
         }
         float scale = Math.max(0.7F, (float) maxW / w);
         String shown = text;
         if (w * scale > maxW) shown = font.plainSubstrByWidth(text, (int) (maxW / scale) - font.width("…")) + "…";
+        float sw = font.width(shown) * scale;
         g.pose().pushPose();
-        g.pose().translate(x, y + (8 - 8 * scale) / 2F, 0);
+        g.pose().translate(center ? x + (maxW - sw) / 2F : x, y + (8 - 8 * scale) / 2F, 0);
         g.pose().scale(scale, scale, 1F);
         g.drawString(font, shown, 0, 0, color, false);
         g.pose().popPose();
@@ -491,20 +522,18 @@ public class AttributesScreen extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) return true;
         if (button != 0 || !ClientProgression.active()) return false;
-        if (page == null) {
-            for (AttributeType t : AttributeType.values()) {
-                int[] r = cardRect(t.ordinal());
-                if (mx >= r[0] && mx < r[0] + cardW && my >= r[1] && my < r[1] + cardH) {
-                    openPage(t);
-                    return true;
-                }
+        for (AttributeType t : AttributeType.values()) {
+            int y = rowY(t.ordinal());
+            if (mx >= lx && mx < lx + lw && my >= y && my < y + rowH) {
+                if (t != selected) click(1.2F);
+                select(t);
+                return true;
             }
-        } else {
-            int colY = py + HEADER_H + 6 + 26;
-            int leftW = (pw - 24) * 9 / 20;
-            int tx = px + 8 + leftW + 8 + 8, ty = colY + 18;
-            for (UniqueSkill u : UniqueSkill.of(page)) {
-                if (mx >= tx && mx < tx + 26 && my >= ty - 2 && my < ty + 26) {
+        }
+        if (tileX0 >= 0) {
+            int tx = tileX0;
+            for (UniqueSkill u : UniqueSkill.of(selected)) {
+                if (mx >= tx && mx < tx + 22 && my >= tileY - 2 && my < tileY + 22) {
                     focused = u;
                     if (ClientProgression.uniqueUnlocked(u)) {
                         ClientProgression.toggleUnique(u);
@@ -514,7 +543,7 @@ public class AttributesScreen extends Screen {
                     }
                     return true;
                 }
-                tx += 26 + 6;
+                tx += 22 + 5;
             }
         }
         return false;
@@ -522,9 +551,35 @@ public class AttributesScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
-        if (page != null && key == org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE) {
-            openPage(null);
-            return true;
+        if (ClientProgression.active()) {
+            AttributeType[] all = AttributeType.values();
+            int step = (mods & GLFW.GLFW_MOD_SHIFT) != 0 ? 10 : 1;
+            switch (key) {
+                case GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_W -> {
+                    select(all[Math.floorMod(selected.ordinal() - 1, all.length)]);
+                    click(1.2F);
+                    return true;
+                }
+                case GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_S -> {
+                    select(all[Math.floorMod(selected.ordinal() + 1, all.length)]);
+                    click(1.2F);
+                    return true;
+                }
+                case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_D, GLFW.GLFW_KEY_EQUAL, GLFW.GLFW_KEY_KP_ADD -> {
+                    adjust(selected, step);
+                    return true;
+                }
+                case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_A, GLFW.GLFW_KEY_MINUS, GLFW.GLFW_KEY_KP_SUBTRACT -> {
+                    adjust(selected, -step);
+                    return true;
+                }
+                case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> {
+                    askConfirm();
+                    return true;
+                }
+                default -> {
+                }
+            }
         }
         if (ProgressionKeys.OPEN_ATTRIBUTES.matches(key, scan)) {
             onClose();
@@ -535,10 +590,9 @@ public class AttributesScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
-        if (page != null) {
+        if (ClientProgression.active() && mx >= lx && mx < lx + lw) {
             AttributeType[] all = AttributeType.values();
-            int i = Math.floorMod(page.ordinal() + (delta < 0 ? 1 : -1), all.length);
-            openPage(all[i]);
+            select(all[Math.floorMod(selected.ordinal() + (delta < 0 ? 1 : -1), all.length)]);
             return true;
         }
         return super.mouseScrolled(mx, my, delta);
@@ -546,40 +600,12 @@ public class AttributesScreen extends Screen {
 
     // ---------------------------------------------------------------- textos
 
-    /** Primeiro bônus do atributo, ou o resumo se ainda não tem pontos. */
-    private static String summary(AttributeType t, int level) {
-        if (level <= 0) return t.summary;
-        for (Attributes.Effect fx : Attributes.effects()) {
-            if (fx.type() != t || fx.resolve() == null) continue;
-            return format(fx, Attributes.effective(level) * fx.perPoint()) + " " + name(fx).getString();
-        }
-        return t.summary;
-    }
-
-    private static List<Component> attributeTooltip(AttributeType t) {
-        int level = ClientProgression.attribute(t.ordinal());
-        List<Component> lines = new ArrayList<>();
-        lines.add(Component.literal(t.displayName + " " + level).withStyle(s -> s.withColor(0xF5C24A)));
-        for (Attributes.Effect fx : Attributes.effects()) {
-            if (fx.type() != t || fx.resolve() == null) continue;
-            double now = Attributes.effective(level) * fx.perPoint();
-            lines.add(Component.literal(format(fx, now) + " " + name(fx).getString()).withStyle(s -> s.withColor(0xDDDDDD)));
-        }
-        int open = 0, total = 0;
-        for (UniqueSkill u : UniqueSkill.of(t)) {
-            total++;
-            if (ClientProgression.uniqueUnlocked(u)) open++;
-        }
-        int o = open, tt = total;
-        lines.add(Component.literal("Habilidades únicas: " + o + "/" + tt).withStyle(s -> s.withColor(0x8AD0F0)));
-        return lines;
-    }
-
     private static List<Component> skillTooltip(UniqueSkill u, int level) {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.literal(u.displayName).withStyle(s -> s.withColor(0x55FFFF)));
         boolean open = ClientProgression.uniqueUnlocked(u);
-        if (!open) lines.add(Component.literal("Requer " + u.attribute.name() + " " + u.requirement).withStyle(s -> s.withColor(0xFF6060)));
+        if (!open && level >= u.requirement) lines.add(Component.literal("Abre ao confirmar os pontos").withStyle(s -> s.withColor(0x60B0FF)));
+        else if (!open) lines.add(Component.literal("Requer " + u.attribute.name() + " " + u.requirement).withStyle(s -> s.withColor(0xFF6060)));
         else if (ClientProgression.uniqueEnabled(u)) lines.add(Component.literal("Ligada  (clique para desligar)").withStyle(s -> s.withColor(0x60FF60)));
         else lines.add(Component.literal("Desligada  (clique para ligar)").withStyle(s -> s.withColor(0xFF6060)));
         return lines;
