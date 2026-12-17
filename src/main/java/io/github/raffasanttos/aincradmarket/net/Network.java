@@ -27,7 +27,7 @@ import java.util.function.Supplier;
 
 /** Rede do mercado. O cliente só pede; o servidor confere tudo (distância, atendente, nível, saldo). */
 public final class Network {
-    private static final String VERSION = "6";
+    private static final String VERSION = "7";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(AincradMarket.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -53,6 +53,8 @@ public final class Network {
                 .encoder(StorageView::encode).decoder(StorageView::decode).consumerMainThread(StorageView::handle).add();
         CHANNEL.messageBuilder(StorageAction.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(StorageAction::encode).decoder(StorageAction::decode).consumerMainThread(StorageAction::handle).add();
+        CHANNEL.messageBuilder(LoadoutChange.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(LoadoutChange::encode).decoder(LoadoutChange::decode).consumerMainThread(LoadoutChange::handle).add();
     }
 
     public static void syncTo(ServerPlayer player) {
@@ -335,6 +337,23 @@ public final class Network {
                 case 5 -> io.github.raffasanttos.aincradmarket.storage.StorageService.delete(p, msg.arg);
                 case 6 -> io.github.raffasanttos.aincradmarket.storage.StorageService.target(p, msg.arg);
                 default -> io.github.raffasanttos.aincradmarket.storage.StorageService.send(p);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- habilidades equipadas (Epic Fight)
+
+    /** Equipar (skill = id) ou tirar (skill vazio) uma habilidade do Epic Fight num slot. */
+    public record LoadoutChange(String slot, String skill) {
+        static void encode(LoadoutChange msg, FriendlyByteBuf buf) { buf.writeUtf(msg.slot, 32); buf.writeUtf(msg.skill, 256); }
+        static LoadoutChange decode(FriendlyByteBuf buf) { return new LoadoutChange(buf.readUtf(32), buf.readUtf(256)); }
+
+        static void handle(LoadoutChange msg, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p == null || !net.minecraftforge.fml.ModList.get().isLoaded("epicfight")) return;
+            String error = io.github.raffasanttos.aincradmarket.compat.EpicFightLoadout.equip(p, msg.slot, msg.skill);
+            if (error != null) {
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal(error).withStyle(net.minecraft.ChatFormatting.RED), true);
             }
         }
     }

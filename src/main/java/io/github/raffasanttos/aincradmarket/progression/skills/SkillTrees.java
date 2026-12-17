@@ -207,8 +207,20 @@ public final class SkillTrees {
         Leveling.sync(p);
     }
 
+    /** "epicfight skill add @s <slot> <skill>": aprender, e só equipar se o espaço estiver vazio. */
+    private static final java.util.regex.Pattern EF_ADD =
+            java.util.regex.Pattern.compile("^/?epicfight skill add @s (\\w+) (\\S+)$");
+
     private static void run(ServerPlayer p, String command) {
         if (command == null || command.isBlank()) return;
+        java.util.regex.Matcher m = EF_ADD.matcher(command.trim());
+        if (m.matches() && net.minecraftforge.fml.ModList.get().isLoaded("epicfight")) {
+            try {
+                if (io.github.raffasanttos.aincradmarket.compat.EpicFightLoadout.learn(p, m.group(1), m.group(2))) return;
+            } catch (RuntimeException | LinkageError ex) {
+                AincradMarket.LOG.warn("Não consegui aprender {} pelo Epic Fight; usando o comando", m.group(2), ex);
+            }
+        }
         try {
             p.server.getCommands().performPrefixedCommand(
                     p.createCommandSourceStack().withPermission(2).withSuppressedOutput(), command);

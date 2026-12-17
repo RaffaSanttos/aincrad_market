@@ -76,6 +76,8 @@ dependencies {
     // Pufferfish's Attributes (opcional): só a biblioteca de atributos que os nós das árvores e os atributos usam
     // (dano de espada, fortuna, mineração...). As árvores são nossas; o Pufferfish's Skills saiu.
     runtimeOnly fg.deobf("maven.modrinth:attributes:IG5KY4Qf")
+    // Epic Fight (opcional): só para compilar a tela de habilidades equipadas (compat/EpicFightLoadout).
+    compileOnly fg.deobf("maven.modrinth:epic-fight:KEBfkBat")
 }
 
 tasks.withType(JavaCompile).configureEach {
