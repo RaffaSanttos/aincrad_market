@@ -83,9 +83,9 @@ public class MarketTests {
         ServerPlayer p = player(h, 1, 1);
         run(h, p, () -> {
             Col.set(p, 100_000);
-            p.experienceLevel = 0;
-            check(h, !MarketService.buy(p, Items.DIAMOND, 1).ok(), "comprou diamante (nível 10) no nível 0");
-            p.experienceLevel = 10;
+            io.github.raffasanttos.aincradmarket.progression.Leveling.setLevel(p, 1);
+            check(h, !MarketService.buy(p, Items.DIAMOND, 1).ok(), "comprou diamante (nível 10) no LV 1");
+            io.github.raffasanttos.aincradmarket.progression.Leveling.setLevel(p, 10);
             check(h, MarketService.buy(p, Items.DIAMOND, 1).ok(), "não comprou diamante no nível 10");
         });
     }
@@ -249,7 +249,7 @@ public class MarketTests {
             }
             io.github.raffasanttos.aincradmarket.merchant.TravelingMerchant.save(trader, offers);
             var first = offers.get(0);
-            p.experienceLevel = 100;
+            io.github.raffasanttos.aincradmarket.progression.Leveling.setLevel(p, 100);
             Col.set(p, first.price());
             var r = io.github.raffasanttos.aincradmarket.merchant.TravelingMerchant.buy(p, trader, 0);
             check(h, r.ok(), "compra no mercador falhou: " + r.message());

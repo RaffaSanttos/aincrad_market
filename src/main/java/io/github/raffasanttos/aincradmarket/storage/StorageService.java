@@ -55,6 +55,7 @@ public final class StorageService {
         if (m.folder != ALL && d.folder(m.folder) == null) m.folder = ALL;
         List<StorageAccess.Entry> entries = StorageAccess.contents(StorageAccess.handlers(p, m.folder));
         if (entries.size() > MAX_ENTRIES) entries = entries.subList(0, MAX_ENTRIES);
+        m.lastKeys = entries.stream().map(e -> StorageAccess.Key.of(e.stack())).toList();
         List<FolderInfo> folders = new ArrayList<>();
         for (StorageLinks.Folder f : d.folders) folders.add(new FolderInfo(f.id, f.name, f.blocks.size()));
         Network.sendStorage(p, entries, folders, m.folder, d.target);
@@ -91,7 +92,7 @@ public final class StorageService {
      * Clique na grade do armazém. Com item no mouse: guarda (esquerdo = tudo, direito = 1).
      * Mouse vazio: esquerdo = pega uma pilha, direito = meia pilha, Shift = manda uma pilha para o inventário.
      */
-    public static void gridClick(ServerPlayer p, int button, boolean shift, ItemStack key) {
+    public static void gridClick(ServerPlayer p, int button, boolean shift, ItemStack key, int index) {
         StorageMenu m = menu(p);
         if (m == null) return;
         ItemStack carried = m.getCarried();
@@ -102,8 +103,17 @@ public final class StorageService {
             m.setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
         } else if (!key.isEmpty()) {
             List<IItemHandler> handlers = StorageAccess.handlers(p, m.folder);
-            ItemStack got = StorageAccess.extract(handlers, StorageAccess.Key.of(key), key.getMaxStackSize());
+            // O item que vem do cliente pode chegar com NBT diferente do baú (mods que mudam o NBT enviado
+            // pela rede, como afixos do Apotheosis). Por isso vale a posição na última lista enviada.
+            StorageAccess.Key k = index >= 0 && index < m.lastKeys.size() && m.lastKeys.get(index).item() == key.getItem()
+                    ? m.lastKeys.get(index) : StorageAccess.Key.of(key);
+            ItemStack got = StorageAccess.extract(handlers, k, key.getMaxStackSize());
             if (got.isEmpty()) {
+                String why = StorageAccess.whyNotExtracted(handlers, k);
+                Network.feedback(p, false, why);
+                // No topo da tela a frase é cortada; no chat ela fica inteira.
+                p.sendSystemMessage(net.minecraft.network.chat.Component.literal("[Armazém] " + why)
+                        .withStyle(net.minecraft.ChatFormatting.RED));
                 send(p);
                 return;
             }

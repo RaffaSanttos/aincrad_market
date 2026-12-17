@@ -148,6 +148,23 @@ public final class StorageAccess {
         return got;
     }
 
+    /** Motivo, em palavras, de {@link #extract} não ter tirado nada. */
+    public static String whyNotExtracted(List<IItemHandler> handlers, Key key) {
+        boolean sameItem = false;
+        for (IItemHandler h : handlers) {
+            for (int i = 0; i < h.getSlots(); i++) {
+                ItemStack s = h.getStackInSlot(i);
+                if (key.matches(s)) {
+                    String block = h.getClass().getSimpleName();
+                    return "O bloco de origem não deixou tirar o item (" + block + " recusou a retirada).";
+                }
+                if (!s.isEmpty() && s.getItem() == key.item()) sameItem = true;
+            }
+        }
+        return sameItem ? "O item no baú tem dados (NBT) diferentes do mostrado. Lista atualizada; tente de novo."
+                : "O item não está mais nesta pasta (alguém ou algo tirou). Lista atualizada.";
+    }
+
     /**
      * Guarda o stack: primeiro onde já tem o mesmo item (gavetas só aceitam o item delas), depois em qualquer lugar.
      * onlyWhereExists: só onde o item já está (vista "Todas": o item volta para a pasta dele).

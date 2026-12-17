@@ -305,10 +305,11 @@ public final class Network {
      * Pedido da tela do armazém. kind: 0 atualizar, 1 clique na grade (arg = botão, shift, key = item clicado),
      * 2 abrir pasta (arg), 3 nova pasta, 4 renomear (arg, text), 5 apagar pasta (arg), 6 marcar "ligar aqui" (arg).
      */
-    public record StorageAction(int kind, int arg, boolean shift, net.minecraft.world.item.ItemStack key, String text) {
-        public static StorageAction of(int kind, int arg) { return new StorageAction(kind, arg, false, net.minecraft.world.item.ItemStack.EMPTY, ""); }
-        public static StorageAction grid(int button, boolean shift, net.minecraft.world.item.ItemStack key) { return new StorageAction(1, button, shift, key, ""); }
-        public static StorageAction rename(int folder, String name) { return new StorageAction(4, folder, false, net.minecraft.world.item.ItemStack.EMPTY, name); }
+    public record StorageAction(int kind, int arg, boolean shift, net.minecraft.world.item.ItemStack key, String text, int index) {
+        public static StorageAction of(int kind, int arg) { return new StorageAction(kind, arg, false, net.minecraft.world.item.ItemStack.EMPTY, "", -1); }
+        /** index: posição do item na última lista recebida do servidor (-1 = nenhuma). */
+        public static StorageAction grid(int button, boolean shift, net.minecraft.world.item.ItemStack key, int index) { return new StorageAction(1, button, shift, key, "", index); }
+        public static StorageAction rename(int folder, String name) { return new StorageAction(4, folder, false, net.minecraft.world.item.ItemStack.EMPTY, name, -1); }
 
         static void encode(StorageAction msg, FriendlyByteBuf buf) {
             buf.writeVarInt(msg.kind);
@@ -316,17 +317,18 @@ public final class Network {
             buf.writeBoolean(msg.shift);
             buf.writeItem(msg.key);
             buf.writeUtf(msg.text, 64);
+            buf.writeVarInt(msg.index + 1);
         }
 
         static StorageAction decode(FriendlyByteBuf buf) {
-            return new StorageAction(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readItem(), buf.readUtf(64));
+            return new StorageAction(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readItem(), buf.readUtf(64), buf.readVarInt() - 1);
         }
 
         static void handle(StorageAction msg, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer p = ctx.get().getSender();
             if (p == null || !(p.containerMenu instanceof io.github.raffasanttos.aincradmarket.storage.StorageMenu)) return;
             switch (msg.kind) {
-                case 1 -> io.github.raffasanttos.aincradmarket.storage.StorageService.gridClick(p, msg.arg, msg.shift, msg.key);
+                case 1 -> io.github.raffasanttos.aincradmarket.storage.StorageService.gridClick(p, msg.arg, msg.shift, msg.key, msg.index);
                 case 2 -> io.github.raffasanttos.aincradmarket.storage.StorageService.select(p, msg.arg);
                 case 3 -> io.github.raffasanttos.aincradmarket.storage.StorageService.create(p);
                 case 4 -> io.github.raffasanttos.aincradmarket.storage.StorageService.rename(p, msg.arg, msg.text);

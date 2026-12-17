@@ -284,7 +284,7 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
 
     private boolean levelOk(Item item) {
         Player p = minecraft.player;
-        return p != null && (p.isCreative() || p.experienceLevel >= Config.requiredLevel(Values.of(item)));
+        return p != null && (p.isCreative() || ClientProgression.level() >= Config.requiredLevel(Values.of(item)));
     }
 
     private int maxQty() {

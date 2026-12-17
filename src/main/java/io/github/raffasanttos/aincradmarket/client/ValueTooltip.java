@@ -42,7 +42,7 @@ public final class ValueTooltip {
         int level = Config.requiredLevel(Values.of(stack.getItem()));
         if (level > 0) {
             var player = Minecraft.getInstance().player;
-            boolean ok = player != null && (player.experienceLevel >= level || player.isCreative());
+            boolean ok = player != null && (ClientProgression.level() >= level || player.isCreative());
             event.getToolTip().add(Component.literal("Nível " + level + " para comprar")
                     .withStyle(ok ? ChatFormatting.DARK_GREEN : ChatFormatting.RED));
         }

@@ -1,0 +1,240 @@
+{
+ "order": 2,
+ "title": "Andarilho",
+ "description": "Mobilidade. Sobe correndo e explorando a pé.",
+ "icon": "minecraft:leather_boots",
+ "locked": false,
+ "own_xp": true,
+ "nodes": [
+  {
+   "id": "passos",
+   "title": "Passos Leves",
+   "description": "+5% de velocidade de corrida.",
+   "icon": "minecraft:leather_boots",
+   "cost": 1,
+   "x": 0,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:sprinting_speed",
+     "value": 0.05,
+     "operation": "multiply_base"
+    }
+   ]
+  },
+  {
+   "id": "roll",
+   "title": "Rolamento",
+   "description": "Esquiva rolando.\nEpic Fight: aprende Roll (slot dodge).",
+   "icon": "minecraft:rabbit_foot",
+   "cost": 1,
+   "x": 0,
+   "y": -51,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s dodge epicfight:roll",
+     "lock": "epicfight skill remove @s dodge epicfight:roll"
+    }
+   ],
+   "parent": "passos",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "step",
+   "title": "Passo",
+   "description": "Esquiva com um passo rápido (troca o Rolamento).\nEpic Fight: aprende Step (slot dodge).",
+   "icon": "minecraft:feather",
+   "cost": 2,
+   "x": 0,
+   "y": -85,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s dodge epicfight:step",
+     "lock": "epicfight skill remove @s dodge epicfight:step"
+    }
+   ],
+   "parent": "roll",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "emergency",
+   "title": "Fuga de Emergência",
+   "description": "Escapa de um golpe certeiro.\nEpic Fight: aprende Emergency Escape (slot passive2).",
+   "icon": "minecraft:ender_pearl",
+   "cost": 3,
+   "x": 0,
+   "y": -119,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s passive2 epicfight:emergency_escape",
+     "lock": "epicfight skill remove @s passive2 epicfight:emergency_escape"
+    }
+   ],
+   "parent": "step",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "salto",
+   "title": "Saltador",
+   "description": "+10% de altura de pulo.",
+   "icon": "minecraft:slime_ball",
+   "cost": 1,
+   "x": 51,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:jump",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "passos"
+  },
+  {
+   "id": "queda",
+   "title": "Queda Suave",
+   "description": "-20% de dano de queda.",
+   "icon": "minecraft:feather",
+   "cost": 1,
+   "x": 85,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:fall_reduction",
+     "value": 0.2,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "salto"
+  },
+  {
+   "id": "ascent",
+   "title": "Ascensão Fantasma",
+   "description": "Pulo duplo no ar.\nEpic Fight: aprende Phantom Ascent (slot mover).",
+   "icon": "minecraft:phantom_membrane",
+   "cost": 3,
+   "x": 119,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s mover epicfight:phantom_ascent",
+     "lock": "epicfight skill remove @s mover epicfight:phantom_ascent"
+    }
+   ],
+   "parent": "queda",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "corrida",
+   "title": "Corredor",
+   "description": "+5% de velocidade de movimento.",
+   "icon": "minecraft:sugar",
+   "cost": 1,
+   "x": 0,
+   "y": 51,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "minecraft:generic.movement_speed",
+     "value": 0.05,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "passos"
+  },
+  {
+   "id": "corrida2",
+   "title": "Vento nos Pés",
+   "description": "+8% de velocidade de corrida.",
+   "icon": "minecraft:rabbit_foot",
+   "cost": 2,
+   "x": 0,
+   "y": 85,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:sprinting_speed",
+     "value": 0.08,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "corrida"
+  },
+  {
+   "id": "leap",
+   "title": "Salto Demolidor",
+   "description": "Salta e esmaga quem está embaixo (troca a Ascensão).\nEpic Fight: aprende Demolition Leap (slot mover).",
+   "icon": "minecraft:tnt",
+   "cost": 3,
+   "x": 0,
+   "y": 119,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s mover epicfight:demolition_leap",
+     "lock": "epicfight skill remove @s mover epicfight:demolition_leap"
+    }
+   ],
+   "parent": "corrida2",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "montaria",
+   "title": "Cavaleiro",
+   "description": "+10% de velocidade da montaria.",
+   "icon": "minecraft:saddle",
+   "cost": 1,
+   "x": -51,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:mount_speed",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "passos"
+  },
+  {
+   "id": "montaria2",
+   "title": "Galope",
+   "description": "+15% de velocidade da montaria.",
+   "icon": "minecraft:golden_horse_armor",
+   "cost": 2,
+   "x": -85,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:mount_speed",
+     "value": 0.15,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "montaria"
+  }
+ ]
+}

@@ -1,0 +1,189 @@
+{
+ "order": 5,
+ "title": "Explorador",
+ "description": "Sobrevivência e dungeons. Sobe descobrindo lugares novos e abrindo baús de estruturas.",
+ "icon": "minecraft:compass",
+ "locked": false,
+ "own_xp": true,
+ "nodes": [
+  {
+   "id": "folego",
+   "title": "Fôlego de Viajante",
+   "description": "+10% de regeneração natural.",
+   "icon": "minecraft:compass",
+   "cost": 1,
+   "x": 0,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:natural_regeneration",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ]
+  },
+  {
+   "id": "cura",
+   "title": "Corpo Resiliente",
+   "description": "+10% de cura recebida.",
+   "icon": "minecraft:golden_carrot",
+   "cost": 1,
+   "x": 0,
+   "y": -51,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:healing",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "folego"
+  },
+  {
+   "id": "cura2",
+   "title": "Recuperação",
+   "description": "+15% de regeneração natural.",
+   "icon": "minecraft:glistering_melon_slice",
+   "cost": 2,
+   "x": 0,
+   "y": -85,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:natural_regeneration",
+     "value": 0.15,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "cura"
+  },
+  {
+   "id": "vida",
+   "title": "Calejado pela Estrada",
+   "description": "+4 de vida máxima.",
+   "icon": "minecraft:golden_apple",
+   "cost": 2,
+   "x": 0,
+   "y": -119,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "minecraft:generic.max_health",
+     "value": 4,
+     "operation": "addition"
+    }
+   ],
+   "parent": "cura2"
+  },
+  {
+   "id": "comer",
+   "title": "Boca Rápida",
+   "description": "+20% de velocidade para comer e beber.",
+   "icon": "minecraft:bread",
+   "cost": 1,
+   "x": 51,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:consuming_speed",
+     "value": 0.2,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "folego"
+  },
+  {
+   "id": "comer2",
+   "title": "Banquete",
+   "description": "+30% de velocidade para comer e beber.",
+   "icon": "minecraft:cake",
+   "cost": 2,
+   "x": 85,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:consuming_speed",
+     "value": 0.3,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "comer"
+  },
+  {
+   "id": "sorte",
+   "title": "Faro de Tesouro",
+   "description": "+0,5 de sorte (loot de baús).",
+   "icon": "minecraft:chest",
+   "cost": 1,
+   "x": 0,
+   "y": 51,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "minecraft:generic.luck",
+     "value": 0.5,
+     "operation": "addition"
+    }
+   ],
+   "parent": "folego"
+  },
+  {
+   "id": "sorte2",
+   "title": "Sorte de Aventureiro",
+   "description": "+1 de sorte.",
+   "icon": "minecraft:rabbit_foot",
+   "cost": 2,
+   "x": 0,
+   "y": 85,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "minecraft:generic.luck",
+     "value": 1.0,
+     "operation": "addition"
+    }
+   ],
+   "parent": "sorte"
+  },
+  {
+   "id": "magia",
+   "title": "Proteção Rúnica",
+   "description": "+5% de resistência mágica.",
+   "icon": "minecraft:enchanted_book",
+   "cost": 1,
+   "x": -51,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_resistance",
+     "value": 0.05,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "folego"
+  },
+  {
+   "id": "magia2",
+   "title": "Selo Arcano",
+   "description": "+10% de dano mágico.",
+   "icon": "minecraft:amethyst_shard",
+   "cost": 2,
+   "x": -85,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "magia"
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "order": 6,
+ "title": "Mercador",
+ "description": "Market, Vanguard e companheiros. Sobe comprando e vendendo no mercado.",
+ "icon": "minecraft:emerald",
+ "locked": false,
+ "own_xp": true,
+ "nodes": [
+  {
+   "id": "lider",
+   "title": "Líder",
+   "description": "+10% de dano dos seus pets e companheiros.",
+   "icon": "minecraft:emerald",
+   "cost": 1,
+   "x": 0,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:tamed_damage",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ]
+  },
+  {
+   "id": "lider2",
+   "title": "Comandante",
+   "description": "+15% de dano dos pets e companheiros.",
+   "icon": "minecraft:iron_horse_armor",
+   "cost": 2,
+   "x": 0,
+   "y": -51,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:tamed_damage",
+     "value": 0.15,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "lider"
+  },
+  {
+   "id": "protetor",
+   "title": "Protetor",
+   "description": "+10% de resistência dos pets e companheiros.",
+   "icon": "minecraft:bone",
+   "cost": 1,
+   "x": 0,
+   "y": 51,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:tamed_resistance",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "lider"
+  },
+  {
+   "id": "protetor2",
+   "title": "Escudo da Tropa",
+   "description": "+15% de resistência dos pets e companheiros.",
+   "icon": "minecraft:shield",
+   "cost": 2,
+   "x": 0,
+   "y": 85,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:tamed_resistance",
+     "value": 0.15,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "protetor"
+  }
+ ]
+}

@@ -8,6 +8,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -228,7 +229,9 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             Entry e = entryAt(mx, my);
             boolean carrying = !menu.getCarried().isEmpty();
             if (carrying || e != null) {
-                send(Network.StorageAction.grid(button, hasShiftDown(), e == null || carrying ? net.minecraft.world.item.ItemStack.EMPTY : e.stack()));
+                boolean take = e != null && !carrying;
+                send(Network.StorageAction.grid(button, hasShiftDown(), take ? e.stack() : net.minecraft.world.item.ItemStack.EMPTY,
+                        take ? all.indexOf(e) : -1));
             }
             setFocused(null);
             ownPress = true;
@@ -383,23 +386,33 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         // Armazém
         int gx = x0 + GX, gy = y0 + GY;
         g.fill(gx - 2, gy - 2, gx + COLS * 18 + 1, gy + ROWS * 18 + 1, FRAME);
-        for (int i = 0; i < ROWS * COLS; i++) {
+        // Fundo das casas, os itens e por fim as quantidades. Fundos e números vão
+        // em um lote só cada; desenhar texto a texto mandava centenas de chamadas
+        // separadas para a placa de vídeo por frame.
+        int cells = Math.min(ROWS * COLS, Math.max(0, shown.size() - scroll * COLS));
+        g.drawManaged(() -> {
+            for (int i = 0; i < ROWS * COLS; i++) {
+                int x = gx + (i % COLS) * 18, y = gy + (i / COLS) * 18;
+                boolean hov = mx >= x && mx < x + 18 && my >= y && my < y + 18;
+                g.fill(x, y, x + 17, y + 17, hov ? HOVER : CELL);
+            }
+        });
+        for (int i = 0; i < cells; i++) {
             int x = gx + (i % COLS) * 18, y = gy + (i / COLS) * 18;
-            boolean hov = mx >= x && mx < x + 18 && my >= y && my < y + 18;
-            g.fill(x, y, x + 17, y + 17, hov ? HOVER : CELL);
-            int idx = scroll * COLS + i;
-            if (idx >= shown.size()) continue;
-            Entry e = shown.get(idx);
-            g.renderItem(e.stack(), x + 1, y + 1);
-            String c = shortCount(e.count());
-            g.pose().pushPose();
-            g.pose().translate(x + 17, y + 11, 300);
-            g.pose().scale(0.75F, 0.75F, 1);
-            int cx = -font.width(c);
-            for (int[] o : new int[][]{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) g.drawString(font, c, cx + o[0], o[1], 0xFF000000, false);
-            g.drawString(font, c, cx, 0, 0xFFFFFFFF, false);
-            g.pose().popPose();
+            g.renderItem(shown.get(scroll * COLS + i).stack(), x + 1, y + 1);
         }
+        g.drawManaged(() -> {
+            for (int i = 0; i < cells; i++) {
+                int x = gx + (i % COLS) * 18, y = gy + (i / COLS) * 18;
+                String c = shortCount(shown.get(scroll * COLS + i).count());
+                g.pose().pushPose();
+                g.pose().translate(x + 17, y + 11, 300);
+                g.pose().scale(0.75F, 0.75F, 1);
+                font.drawInBatch8xOutline(Component.literal(c).getVisualOrderText(), -font.width(c), 0,
+                        0xFFFFFFFF, 0xFF000000, g.pose().last().pose(), g.bufferSource(), LightTexture.FULL_BRIGHT);
+                g.pose().popPose();
+            }
+        });
         if (shown.isEmpty()) {
             String s = folders.isEmpty() ? "Nada ligado ainda." : all.isEmpty() ? "Pasta vazia." : "Nada encontrado.";
             g.drawString(font, s, gx + (COLS * 18 - font.width(s)) / 2, gy + ROWS * 9 - 4, DIM, false);

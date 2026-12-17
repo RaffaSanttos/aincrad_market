@@ -21,6 +21,8 @@ public class StorageMenu extends AbstractContainerMenu {
 
     /** Pasta aberta (só no servidor). {@link StorageAccess#ALL} = todas. */
     public int folder;
+    /** Itens da última lista enviada ao cliente, na mesma ordem (só no servidor). */
+    public java.util.List<StorageAccess.Key> lastKeys = java.util.List.of();
 
     public StorageMenu(int id, Inventory inv, int folder) {
         super(ModRegistry.STORAGE_MENU.get(), id);

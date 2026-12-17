@@ -1,0 +1,153 @@
+{
+ "order": 3,
+ "title": "Atirador",
+ "description": "Ataque à distância. Sobe matando com arco, besta e tridente arremessado.",
+ "icon": "minecraft:bow",
+ "locked": false,
+ "own_xp": true,
+ "nodes": [
+  {
+   "id": "mira",
+   "title": "Mira",
+   "description": "+5% de dano à distância.",
+   "icon": "minecraft:bow",
+   "cost": 1,
+   "x": 0,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.05,
+     "operation": "multiply_base"
+    }
+   ]
+  },
+  {
+   "id": "arco",
+   "title": "Corda Tensa",
+   "description": "+10% de velocidade da flecha do arco.",
+   "icon": "minecraft:string",
+   "cost": 1,
+   "x": 0,
+   "y": -51,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:bow_projectile_speed",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "mira"
+  },
+  {
+   "id": "arco2",
+   "title": "Arqueiro",
+   "description": "+10% de dano à distância.",
+   "icon": "minecraft:spectral_arrow",
+   "cost": 2,
+   "x": 0,
+   "y": -85,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "arco"
+  },
+  {
+   "id": "arco3",
+   "title": "Olho de Falcão",
+   "description": "+15% de velocidade da flecha do arco.",
+   "icon": "minecraft:spyglass",
+   "cost": 2,
+   "x": 0,
+   "y": -119,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:bow_projectile_speed",
+     "value": 0.15,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "arco2"
+  },
+  {
+   "id": "besta",
+   "title": "Mecanismo",
+   "description": "+10% de velocidade do virote.",
+   "icon": "minecraft:crossbow",
+   "cost": 1,
+   "x": 44,
+   "y": 25,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:crossbow_projectile_speed",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "mira"
+  },
+  {
+   "id": "besta2",
+   "title": "Balestreiro",
+   "description": "+10% de dano à distância.",
+   "icon": "minecraft:tipped_arrow",
+   "cost": 2,
+   "x": 74,
+   "y": 42,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "besta"
+  },
+  {
+   "id": "frio",
+   "title": "Sangue Frio",
+   "description": "+5% de resistência a dano à distância.",
+   "icon": "minecraft:snowball",
+   "cost": 1,
+   "x": -44,
+   "y": 26,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_resistance",
+     "value": 0.05,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "mira"
+  },
+  {
+   "id": "frio2",
+   "title": "Caçador Paciente",
+   "description": "+15% de dano à distância.",
+   "icon": "minecraft:arrow",
+   "cost": 3,
+   "x": -74,
+   "y": 43,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.15,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "frio"
+  }
+ ]
+}

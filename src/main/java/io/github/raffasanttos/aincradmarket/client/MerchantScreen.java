@@ -63,7 +63,7 @@ public class MerchantScreen extends Screen {
 
     private boolean levelOk(Offer o) {
         Player p = minecraft.player;
-        return p != null && (p.isCreative() || p.experienceLevel >= Config.requiredLevel(Values.of(o.item())));
+        return p != null && (p.isCreative() || ClientProgression.level() >= Config.requiredLevel(Values.of(o.item())));
     }
 
     private void updateButtons() {

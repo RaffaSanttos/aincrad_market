@@ -91,17 +91,29 @@ public class StorageTests {
             StorageService.select(owner, f1);
 
             // Pega no mouse, devolve 1 com o direito, devolve o resto com o esquerdo.
-            StorageService.gridClick(owner, 0, false, new ItemStack(Items.IRON_INGOT));
+            StorageService.gridClick(owner, 0, false, new ItemStack(Items.IRON_INGOT), -1);
             check(h, menu.getCarried().is(Items.IRON_INGOT) && menu.getCarried().getCount() == 64, "não pegou a pilha no mouse");
             check(h, owner.getInventory().countItem(Items.IRON_INGOT) == 0, "foi direto para o inventário");
-            StorageService.gridClick(owner, 1, false, ItemStack.EMPTY);
+            StorageService.gridClick(owner, 1, false, ItemStack.EMPTY, -1);
             check(h, menu.getCarried().getCount() == 63, "botão direito não guardou 1");
-            StorageService.gridClick(owner, 0, false, ItemStack.EMPTY);
+            StorageService.gridClick(owner, 0, false, ItemStack.EMPTY, -1);
             check(h, menu.getCarried().isEmpty() && in(owner, f1, Items.IRON_INGOT) == 70, "não devolveu tudo");
 
             // Shift no armazém: uma pilha para o inventário.
-            StorageService.gridClick(owner, 0, true, new ItemStack(Items.IRON_INGOT));
+            StorageService.gridClick(owner, 0, true, new ItemStack(Items.IRON_INGOT), -1);
             check(h, owner.getInventory().countItem(Items.IRON_INGOT) == 64, "Shift não mandou 1 pilha");
+
+            // Item que chega do cliente com NBT diferente do baú: vale a posição na lista enviada.
+            ItemStack named = new ItemStack(Items.DIAMOND, 3);
+            named.setHoverName(net.minecraft.network.chat.Component.literal("Teste"));
+            ((BarrelBlockEntity) level.getBlockEntity(b)).setItem(5, named);
+            StorageService.send(owner);
+            int idx = -1;
+            for (int i = 0; i < menu.lastKeys.size(); i++) if (menu.lastKeys.get(i).tag() != null) idx = i;
+            check(h, idx >= 0, "lista enviada sem o diamante com nome");
+            StorageService.gridClick(owner, 0, true, new ItemStack(Items.DIAMOND), idx);
+            check(h, owner.getInventory().countItem(Items.DIAMOND) == 3, "não pegou o item com NBT diferente do cliente");
+            owner.getInventory().clearOrCountMatchingItems(st -> st.is(Items.DIAMOND), 64, owner.inventoryMenu.getCraftSlots());
 
             // Shift no inventário: vai para a pasta aberta, não para a outra.
             owner.getInventory().setItem(9, new ItemStack(Items.DIAMOND, 10));

@@ -26,7 +26,7 @@ public final class MarketService {
     }
 
     public static boolean meetsLevel(ServerPlayer p, Item item) {
-        return p.isCreative() || p.experienceLevel >= requiredLevel(item);
+        return p.isCreative() || io.github.raffasanttos.aincradmarket.progression.Leveling.level(p) >= requiredLevel(item);
     }
 
     public static Result buy(ServerPlayer p, Item item, int count) {
@@ -35,11 +35,12 @@ public final class MarketService {
         long value = Values.of(item);
         if (value <= 0) return Result.fail("Esse item não está à venda.");
         if (!meetsLevel(p, item)) return Result.fail("Precisa do nível " + requiredLevel(item) + " para comprar isso.");
-        long total = Values.buyTotal(value, count);
+        long total = io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects.buyPrice(p, Values.buyTotal(value, count), Values.sellTotal(value, count));
         long balance = Col.get(p);
         if (balance < total) return Result.fail("Saldo insuficiente: falta " + Col.format(total - balance) + ".");
 
         Col.set(p, balance - total);
+        io.github.raffasanttos.aincradmarket.progression.skills.TreeXp.onTrade(p, total);
         give(p, item, count);
         return new Result(true, "Comprou " + count + "× " + name(item) + " por " + Col.format(total) + ".", total);
     }
@@ -53,11 +54,12 @@ public final class MarketService {
         long unit = Values.unit(stack);
         if (unit <= 0) return Result.fail("O mercado não compra esse item.");
         count = Math.min(count, stack.getCount());
-        long total = Values.sellTotal(unit, count);
+        long total = io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects.sellPrice(p, Values.sellTotal(unit, count), Values.buyTotal(unit, count));
         String name = stack.getHoverName().getString();
         stack.shrink(count);
         inv.setChanged();
         Col.add(p, total);
+        io.github.raffasanttos.aincradmarket.progression.skills.TreeXp.onTrade(p, total);
         return new Result(true, "Vendeu " + count + "× " + name + " por " + Col.format(total) + ".", total);
     }
 
@@ -78,8 +80,9 @@ public final class MarketService {
             }
         }
         inv.setChanged();
-        long total = Values.sellTotal(unit, sold);
+        long total = io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects.sellPrice(p, Values.sellTotal(unit, sold), Values.buyTotal(unit, sold));
         Col.add(p, total);
+        io.github.raffasanttos.aincradmarket.progression.skills.TreeXp.onTrade(p, total);
         return new Result(true, "Vendeu " + sold + "× " + template.getHoverName().getString() + " por " + Col.format(total) + ".", total);
     }
 

@@ -28,6 +28,9 @@ minecraft {
         configureEach {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'info'
+            // Mixins de mods de fora (Pufferfish's Attributes) precisam do refmap remapeado no ambiente dev.
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
             mods {
                 "${mod_id}" {
                     source sourceSets.main
@@ -62,6 +65,9 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     // Jade é opcional: só para compilar o plugin (tooltip do balcão).
     compileOnly fg.deobf("maven.modrinth:jade:11.13.3+forge")
+    // Pufferfish's Attributes (opcional): só a biblioteca de atributos que os nós das árvores e os atributos usam
+    // (dano de espada, fortuna, mineração...). As árvores são nossas; o Pufferfish's Skills saiu.
+    runtimeOnly fg.deobf("maven.modrinth:attributes:IG5KY4Qf")
 }
 
 tasks.withType(JavaCompile).configureEach {

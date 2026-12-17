@@ -1,0 +1,270 @@
+{
+ "order": 1,
+ "title": "Guardião",
+ "description": "Defesa e tanque. Sobe recebendo e bloqueando dano.",
+ "icon": "minecraft:shield",
+ "locked": false,
+ "own_xp": true,
+ "nodes": [
+  {
+   "id": "couraca",
+   "title": "Couraça",
+   "description": "+2 de armadura.",
+   "icon": "minecraft:iron_chestplate",
+   "cost": 1,
+   "x": 0,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "minecraft:generic.armor",
+     "value": 2,
+     "operation": "addition"
+    }
+   ]
+  },
+  {
+   "id": "guard",
+   "title": "Guarda",
+   "description": "Bloqueia com a arma ou o escudo.\nEpic Fight: aprende Guard (slot guard).",
+   "icon": "minecraft:shield",
+   "cost": 1,
+   "x": 0,
+   "y": -51,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s guard epicfight:guard",
+     "lock": "epicfight skill remove @s guard epicfight:guard"
+    }
+   ],
+   "parent": "couraca",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "parrying",
+   "title": "Aparar",
+   "description": "Bloqueio no tempo certo desvia o golpe.\nEpic Fight: aprende Parrying (slot guard).",
+   "icon": "minecraft:iron_sword",
+   "cost": 2,
+   "x": 0,
+   "y": -85,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s guard epicfight:parrying",
+     "lock": "epicfight skill remove @s guard epicfight:parrying"
+    }
+   ],
+   "parent": "guard",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "impact_guard",
+   "title": "Guarda de Impacto",
+   "description": "Bloqueia até golpes pesados.\nEpic Fight: aprende Impact Guard (slot guard).",
+   "icon": "minecraft:anvil",
+   "cost": 3,
+   "x": 0,
+   "y": -119,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s guard epicfight:impact_guard",
+     "lock": "epicfight skill remove @s guard epicfight:impact_guard"
+    }
+   ],
+   "parent": "parrying",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "pele",
+   "title": "Pele Grossa",
+   "description": "+5% de resistência a dano.",
+   "icon": "minecraft:leather",
+   "cost": 1,
+   "x": 51,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.05,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "couraca"
+  },
+  {
+   "id": "pele2",
+   "title": "Pele de Pedra",
+   "description": "+8% de resistência a dano.",
+   "icon": "minecraft:stone",
+   "cost": 2,
+   "x": 85,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.08,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "pele"
+  },
+  {
+   "id": "adaptive",
+   "title": "Pele Adaptável",
+   "description": "Resiste ao tipo de dano que mais recebe.\nEpic Fight: aprende Adaptive Skin (slot passive1).",
+   "icon": "minecraft:turtle_helmet",
+   "cost": 2,
+   "x": 119,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s passive1 epicfight:adaptive_skin",
+     "lock": "epicfight skill remove @s passive1 epicfight:adaptive_skin"
+    }
+   ],
+   "parent": "pele2",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "coracao",
+   "title": "Coração de Pedra",
+   "description": "+4 de vida máxima.",
+   "icon": "minecraft:golden_apple",
+   "cost": 1,
+   "x": 0,
+   "y": 51,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "minecraft:generic.max_health",
+     "value": 4,
+     "operation": "addition"
+    }
+   ],
+   "parent": "couraca"
+  },
+  {
+   "id": "hypervitality",
+   "title": "Hipervitalidade",
+   "description": "Vida alta deixa usar skills sem stamina.\nEpic Fight: aprende Hypervitality (slot passive2).",
+   "icon": "minecraft:glistering_melon_slice",
+   "cost": 2,
+   "x": 0,
+   "y": 85,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s passive2 epicfight:hypervitality",
+     "lock": "epicfight skill remove @s passive2 epicfight:hypervitality"
+    }
+   ],
+   "parent": "coracao",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "endurance",
+   "title": "Resistência",
+   "description": "Aguenta mais tempo em combate.\nEpic Fight: aprende Endurance (slot passive3).",
+   "icon": "minecraft:cooked_beef",
+   "cost": 2,
+   "x": 0,
+   "y": 119,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s passive3 epicfight:endurance",
+     "lock": "epicfight skill remove @s passive3 epicfight:endurance"
+    }
+   ],
+   "parent": "hypervitality",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "firmeza",
+   "title": "Firmeza",
+   "description": "+10% de resistência a repulsão.",
+   "icon": "minecraft:obsidian",
+   "cost": 1,
+   "x": -51,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "minecraft:generic.knockback_resistance",
+     "value": 0.1,
+     "operation": "addition"
+    }
+   ],
+   "parent": "couraca"
+  },
+  {
+   "id": "couraca2",
+   "title": "Couraça Reforçada",
+   "description": "+2 de armadura e +1 de robustez.",
+   "icon": "minecraft:diamond_chestplate",
+   "cost": 2,
+   "x": -85,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "minecraft:generic.armor",
+     "value": 2,
+     "operation": "addition"
+    },
+    {
+     "type": "attribute",
+     "attribute": "minecraft:generic.armor_toughness",
+     "value": 1,
+     "operation": "addition"
+    }
+   ],
+   "parent": "firmeza"
+  },
+  {
+   "id": "vengeance",
+   "title": "Vingança",
+   "description": "Revida quem te machucou.\nEpic Fight: aprende Vengeance (slot passive1).",
+   "icon": "minecraft:wither_rose",
+   "cost": 2,
+   "x": -119,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s passive1 epicfight:vengeance",
+     "lock": "epicfight skill remove @s passive1 epicfight:vengeance"
+    }
+   ],
+   "parent": "couraca2",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  }
+ ]
+}

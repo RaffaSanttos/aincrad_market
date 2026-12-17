@@ -35,6 +35,17 @@ public final class MarketApi {
         return Values.of(item);
     }
 
+    /** LV do jogador (o próprio, ou o XP vanilla se o sistema estiver desligado). Servidor. */
+    public static int level(ServerPlayer player) {
+        return io.github.raffasanttos.aincradmarket.progression.Leveling.level(player);
+    }
+
+    /** Dá XP de LV (ex.: missão concluída em outro mod). Devolve quantos níveis subiu. */
+    public static int addLevelXp(ServerPlayer player, long amount) {
+        if (!io.github.raffasanttos.aincradmarket.progression.Leveling.enabled()) return 0;
+        return io.github.raffasanttos.aincradmarket.progression.Leveling.addXp(player, amount);
+    }
+
     /** Config do mercado: o Epic Vanguard pode cobrar o recrutamento em Col. */
     public static boolean vanguardRecruitWithCol() {
         return io.github.raffasanttos.aincradmarket.Config.VANGUARD_COL.get();

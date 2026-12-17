@@ -25,6 +25,7 @@ import org.slf4j.Logger;
  * Aincrad Market: economia no estilo SAO para substituir o ProjectE.
  * Fase 1: valor de cada item pelas receitas (base do ProjectE), comandos e tooltip.
  * Fase 2: saldo em Col, Balcão do Mercado com atendente aldeão, tela de compra e venda.
+ * Progressão: LV no estilo SAO (pacote progression), sem teto, separado do XP vanilla.
  */
 @Mod(AincradMarket.MOD_ID)
 public class AincradMarket {
@@ -43,11 +44,47 @@ public class AincradMarket {
         MinecraftForge.EVENT_BUS.addListener(this::onServerStarted);
         MinecraftForge.EVENT_BUS.addListener(this::onServerStopped);
         MinecraftForge.EVENT_BUS.addListener(this::onDatapackSync);
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.AddReloadListenerEvent e) ->
+                e.addListener(new io.github.raffasanttos.aincradmarket.progression.skills.TreeDefs.Loader()));
         MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
+        MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,
+                io.github.raffasanttos.aincradmarket.progression.KillXp::onDeath);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.WeaponRequirements::onPlayerTick);
+        MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p) {
+                io.github.raffasanttos.aincradmarket.progression.Attributes.apply(p);
+                io.github.raffasanttos.aincradmarket.progression.Leveling.sync(p);
+            }
+        });
+        MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
+            io.github.raffasanttos.aincradmarket.progression.WeaponRequirements.forget(e.getEntity().getUUID());
+            io.github.raffasanttos.aincradmarket.progression.skills.TreeXp.forget(e.getEntity().getUUID());
+            io.github.raffasanttos.aincradmarket.progression.skills.SkillTrees.forget(e.getEntity().getUUID());
+            io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects.forget(e.getEntity().getUUID());
+        });
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.skills.TreeXp::onDamage);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onHurt);
+        MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOW, io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onDamage);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onDrops);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onEffect);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onEat);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onXpPickup);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onPlayerTick);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onBreakSpeed);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onBreak);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.skills.TreeXp::onShieldBlock);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.skills.TreeXp::onBreak);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.skills.TreeXp::onCraft);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.skills.TreeXp::onSmelt);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.skills.TreeXp::onRightClickBlock);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.skills.TreeXp::onPlayerTick);
     }
 
     private void setup(FMLCommonSetupEvent event) {
-        event.enqueueWork(Network::register);
+        event.enqueueWork(() -> {
+            Network.register();
+            io.github.raffasanttos.aincradmarket.progression.ProgressionNetwork.register();
+        });
     }
 
     private void onServerStarted(ServerStartedEvent event) {
@@ -64,16 +101,27 @@ public class AincradMarket {
         if (player == null) {
             Values.recompute(event.getPlayerList().getServer());
             Network.syncAll();
+            // Árvores mudadas no /reload: definições novas, bônus refeitos e estado novo para todos.
+            for (ServerPlayer p : event.getPlayerList().getPlayers()) {
+                io.github.raffasanttos.aincradmarket.progression.skills.SkillTrees.syncDefs(p);
+                io.github.raffasanttos.aincradmarket.progression.Attributes.apply(p);
+                io.github.raffasanttos.aincradmarket.progression.Leveling.sync(p);
+            }
         } else {
             Network.syncTo(player);
+            io.github.raffasanttos.aincradmarket.progression.skills.SkillTrees.syncDefs(player);
         }
     }
 
     private void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p) Col.sync(p);
+        if (event.getEntity() instanceof ServerPlayer p) {
+            Col.sync(p);
+            io.github.raffasanttos.aincradmarket.progression.Leveling.onLogin(p);
+        }
     }
 
     private void onRegisterCommands(RegisterCommandsEvent event) {
         MarketCommand.register(event.getDispatcher(), event.getBuildContext());
+        io.github.raffasanttos.aincradmarket.command.AincradCommand.register(event.getDispatcher());
     }
 }

@@ -30,6 +30,29 @@ public final class Config {
     public static final ForgeConfigSpec.IntValue STORAGE_MAX_LINKS;
     public static final ForgeConfigSpec.IntValue STORAGE_GROUP_LIMIT;
     public static final ForgeConfigSpec.BooleanValue STORAGE_LOAD_CHUNKS;
+    public static final ForgeConfigSpec.BooleanValue PROGRESSION;
+    public static final ForgeConfigSpec.DoubleValue XP_BASE;
+    public static final ForgeConfigSpec.DoubleValue XP_EXPONENT;
+    public static final ForgeConfigSpec.DoubleValue KILL_MULTIPLIER;
+    public static final ForgeConfigSpec.DoubleValue PASSIVE_MULTIPLIER;
+    public static final ForgeConfigSpec.DoubleValue ELITE_HEALTH;
+    public static final ForgeConfigSpec.DoubleValue ELITE_MULTIPLIER;
+    public static final ForgeConfigSpec.DoubleValue BOSS_MULTIPLIER;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> BOSSES;
+    public static final ForgeConfigSpec.DoubleValue FIRST_CLEAR_LEVELS;
+    public static final ForgeConfigSpec.DoubleValue PARTY_RADIUS;
+    public static final ForgeConfigSpec.DoubleValue PARTY_SHARE;
+    public static final ForgeConfigSpec.BooleanValue MIGRATE_VANILLA;
+    public static final ForgeConfigSpec.IntValue ATTRIBUTE_POINTS_PER_LEVEL;
+    public static final ForgeConfigSpec.IntValue SKILL_POINTS_PER_LEVEL;
+    public static final ForgeConfigSpec.IntValue TRANSCENDENCE_LEVEL;
+    public static final ForgeConfigSpec.DoubleValue TREE_XP_MULTIPLIER;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> SOFT_CAPS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ATTRIBUTE_EFFECTS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> WEAPON_REQUIREMENTS;
+    public static final ForgeConfigSpec.DoubleValue AUTO_STRENGTH_PER_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue PENALTY_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue PENALTY_SPEED;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -94,6 +117,90 @@ public final class Config {
                 .defineInRange("groupLimit", 4096, 1, 100000);
         STORAGE_LOAD_CHUNKS = b.comment("Carregar na hora os chunks dos baús ligados que estão longe (necessário para funcionar de qualquer lugar)")
                 .define("loadChunks", true);
+        b.pop();
+
+        b.push("progression");
+        PROGRESSION = b.comment("LV no estilo SAO: nível próprio, sem teto, que nunca cai. Desligado, a trava do mercado volta a usar o XP vanilla")
+                .define("enabled", true);
+        XP_BASE = b.comment("XP para passar do LV n para o n+1 = base × n^expoente")
+                .defineInRange("xpBase", 50.0, 1.0, 1.0E9);
+        XP_EXPONENT = b.comment("Expoente da curva. Maior = níveis altos mais difíceis")
+                .defineInRange("xpExponent", 1.5, 0.0, 5.0);
+        KILL_MULTIPLIER = b.comment("XP por abate = (vida máxima + 2 × armadura) × este número")
+                .defineInRange("killMultiplier", 1.0, 0.0, 1000.0);
+        PASSIVE_MULTIPLIER = b.comment("Multiplicador para mobs que não são inimigos (animais, aldeões...)")
+                .defineInRange("passiveMultiplier", 0.2, 0.0, 1000.0);
+        ELITE_HEALTH = b.comment("Mob comum com pelo menos esta vida máxima conta como elite")
+                .defineInRange("eliteHealth", 100.0, 1.0, 1.0E9);
+        ELITE_MULTIPLIER = b.comment("Multiplicador de XP de elites").defineInRange("eliteMultiplier", 3.0, 0.0, 1000.0);
+        BOSS_MULTIPLIER = b.comment("Multiplicador de XP de bosses").defineInRange("bossMultiplier", 20.0, 0.0, 1000.0);
+        BOSSES = b.comment("Bosses além da tag forge:bosses. Aceita \"mod:*\" e \"mod:prefixo*\"")
+                .defineList("bosses", List.of(
+                        "minecraft:wither", "minecraft:ender_dragon", "minecraft:warden", "minecraft:elder_guardian",
+                        "mowziesmobs:ferrous_wroughtnaut", "mowziesmobs:frostmaw", "mowziesmobs:umvuthi", "mowziesmobs:sculptor",
+                        "slu:boss_*",
+                        "born_in_chaos_v1:lord_pumpkinhead*", "born_in_chaos_v1:supreme_bonescaller*",
+                        "born_in_chaos_v1:lifestealer_true_form", "born_in_chaos_v1:sir_the_headless", "born_in_chaos_v1:krampus"),
+                        o -> o instanceof String s && s.matches("[a-z0-9_.-]+:[a-z0-9_./*-]+"));
+        FIRST_CLEAR_LEVELS = b.comment("Bônus na primeira vez que o jogador derrota cada tipo de boss, em níveis inteiros de XP (1.0 = um nível)")
+                .defineInRange("firstClearLevels", 1.0, 0.0, 100.0);
+        PARTY_RADIUS = b.comment("Outros jogadores até esta distância de quem matou também ganham XP")
+                .defineInRange("partyRadius", 32.0, 0.0, 512.0);
+        PARTY_SHARE = b.comment("Parte do XP que os outros jogadores por perto ganham (0.5 = metade)")
+                .defineInRange("partyShare", 0.5, 0.0, 1.0);
+        MIGRATE_VANILLA = b.comment("No primeiro login, o LV começa no nível de XP vanilla do jogador (o XP vanilla não é gasto)")
+                .define("migrateFromVanilla", true);
+        ATTRIBUTE_POINTS_PER_LEVEL = b.comment("Pontos de atributo ganhos a cada LV").defineInRange("attributePointsPerLevel", 1, 0, 1000);
+        SKILL_POINTS_PER_LEVEL = b.comment("Pontos gerais de habilidade ganhos a cada LV").defineInRange("skillPointsPerLevel", 1, 0, 1000);
+        b.pop();
+
+        b.push("skillTrees");
+        TRANSCENDENCE_LEVEL = b.comment("LV que abre a árvore Transcendência").defineInRange("transcendenceLevel", 100, 1, Integer.MAX_VALUE);
+        TREE_XP_MULTIPLIER = b.comment("Multiplicador do XP de uso das árvores (proficiência)").defineInRange("treeXpMultiplier", 1.0, 0.0, 1000.0);
+        b.pop();
+
+        b.push("attributes");
+        SOFT_CAPS = b.comment("Retorno decrescente, como no Dark Souls: \"até=eficiência\". Cada ponto até o primeiro número vale 100%,",
+                        "até o segundo vale a eficiência dele etc. \"*\" vale para todo o resto, sem teto.")
+                .defineList("softCaps", List.of("20=1.0", "40=0.5", "80=0.25", "*=0.1"),
+                        o -> o instanceof String s && s.matches("(\\d+|\\*)=\\d+(\\.\\d+)?"));
+        ATTRIBUTE_EFFECTS = b.comment("Efeito de cada ponto efetivo: \"ATRIBUTO|atributo do jogo|operação|valor\".",
+                        "Operação: addition (soma), multiply_base ou multiply_total (0.01 = +1%). Atributos de mods ausentes são ignorados.",
+                        "Atributos: VIG END VIT FOR DES INT SOR OFI")
+                .defineList("effects", List.of(
+                        "VIG|minecraft:generic.max_health|addition|1.0",
+                        "END|epicfight:staminar|addition|0.5",
+                        "END|epicfight:stamina_regen|multiply_base|0.02",
+                        "VIT|minecraft:generic.armor|addition|0.5",
+                        "VIT|minecraft:generic.armor_toughness|addition|0.1",
+                        "VIT|minecraft:generic.knockback_resistance|addition|0.005",
+                        "VIT|epicfight:stun_armor|addition|0.2",
+                        "FOR|minecraft:generic.attack_damage|addition|0.25",
+                        "FOR|epicfight:impact|addition|0.03",
+                        "DES|minecraft:generic.attack_speed|multiply_base|0.01",
+                        "DES|attributeslib:crit_chance|addition|0.005",
+                        "DES|attributeslib:draw_speed|addition|0.01",
+                        "DES|epicfight:armor_negation|addition|0.25",
+                        "INT|puffish_attributes:magic_damage|multiply_base|0.02",
+                        "INT|puffish_attributes:magic_resistance|multiply_base|0.01",
+                        "SOR|minecraft:generic.luck|addition|0.1",
+                        "SOR|attributeslib:crit_damage|addition|0.01",
+                        "SOR|attributeslib:dodge_chance|addition|0.0025",
+                        "OFI|puffish_attributes:mining_speed|multiply_base|0.02",
+                        "OFI|puffish_attributes:fortune|addition|0.02",
+                        "OFI|puffish_attributes:repair_cost|multiply_base|-0.005"),
+                        o -> o instanceof String s && s.split("\\|").length == 4);
+        WEAPON_REQUIREMENTS = b.comment("Requisitos de arma, como no Dark Souls: \"item ou #tag=ATR:n,ATR:n\". O item nunca é bloqueado:",
+                        "sem o requisito, ele perde dano e velocidade. A primeira regra que casar vale.")
+                .defineList("weaponRequirements", List.of(
+                        "minecraft:iron_sword=FOR:5", "minecraft:diamond_sword=FOR:10,DES:6", "minecraft:netherite_sword=FOR:16,DES:10",
+                        "minecraft:iron_axe=FOR:8", "minecraft:diamond_axe=FOR:14", "minecraft:netherite_axe=FOR:20,DES:6",
+                        "minecraft:bow=DES:3", "minecraft:crossbow=DES:6,FOR:4", "minecraft:trident=FOR:10,DES:10"),
+                        o -> o instanceof String s && s.matches("#?[a-z0-9_.-]+:[a-z0-9_./-]+=[A-Z]{3}:\\d+(,[A-Z]{3}:\\d+)*"));
+        AUTO_STRENGTH_PER_DAMAGE = b.comment("Armas sem regra: exige FOR = (dano − 5) × este número. Ex.: arma de 12 de dano pede FOR 14. 0 desliga")
+                .defineInRange("autoStrengthPerDamage", 2.0, 0.0, 100.0);
+        PENALTY_DAMAGE = b.comment("Sem o requisito: o dano cai esta fração (0.4 = −40%)").defineInRange("penaltyDamage", 0.4, 0.0, 1.0);
+        PENALTY_SPEED = b.comment("Sem o requisito: velocidade de ataque e de puxar o arco caem esta fração").defineInRange("penaltySpeed", 0.25, 0.0, 1.0);
         b.pop();
 
         b.push("client");

@@ -1,5 +1,7 @@
 {
   "block.aincradmarket.market_counter": "Market Counter",
   "item.aincradmarket.hiring_letter": "Hiring Letter",
-  "item.aincradmarket.storage_crystal": "Storage Crystal"
+  "item.aincradmarket.storage_crystal": "Storage Crystal",
+  "key.categories.aincradmarket": "Aincrad Market",
+  "key.aincradmarket.attributes": "Attributes"
 }

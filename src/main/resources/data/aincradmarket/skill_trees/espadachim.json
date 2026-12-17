@@ -1,0 +1,279 @@
+{
+ "order": 0,
+ "title": "Espadachim",
+ "description": "Combate corpo a corpo. Sobe matando com armas de mão.",
+ "icon": "minecraft:iron_sword",
+ "locked": false,
+ "own_xp": true,
+ "nodes": [
+  {
+   "id": "postura",
+   "title": "Postura de Espadachim",
+   "description": "+5% de dano corpo a corpo.",
+   "icon": "minecraft:iron_sword",
+   "cost": 1,
+   "x": 0,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.05,
+     "operation": "multiply_base"
+    }
+   ]
+  },
+  {
+   "id": "lamina",
+   "title": "Lâmina Afiada",
+   "description": "+10% de dano com espadas.",
+   "icon": "minecraft:diamond_sword",
+   "cost": 1,
+   "x": 0,
+   "y": -51,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:sword_damage",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "postura"
+  },
+  {
+   "id": "lamina2",
+   "title": "Fio Perfeito",
+   "description": "+15% de dano com espadas.",
+   "icon": "minecraft:netherite_sword",
+   "cost": 2,
+   "x": 0,
+   "y": -85,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:sword_damage",
+     "value": 0.15,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "lamina"
+  },
+  {
+   "id": "swordmaster",
+   "title": "Mestre das Espadas",
+   "description": "Domínio total da lâmina.\nEpic Fight: aprende Swordmaster (slot passive1).",
+   "icon": "minecraft:golden_sword",
+   "cost": 2,
+   "x": 0,
+   "y": -119,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s passive1 epicfight:swordmaster",
+     "lock": "epicfight skill remove @s passive1 epicfight:swordmaster"
+    }
+   ],
+   "parent": "lamina2",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "machado",
+   "title": "Machado Pesado",
+   "description": "+10% de dano com machados.",
+   "icon": "minecraft:iron_axe",
+   "cost": 1,
+   "x": 51,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:axe_damage",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "postura"
+  },
+  {
+   "id": "machado2",
+   "title": "Racha-Crânio",
+   "description": "+15% de dano com machados.",
+   "icon": "minecraft:diamond_axe",
+   "cost": 2,
+   "x": 85,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:axe_damage",
+     "value": 0.15,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "machado"
+  },
+  {
+   "id": "bonebreaker",
+   "title": "Quebra-Ossos",
+   "description": "Golpes pesados quebram a defesa.\nEpic Fight: aprende Bonebreaker (slot passive2).",
+   "icon": "minecraft:bone",
+   "cost": 2,
+   "x": 119,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s passive2 epicfight:bonebreaker",
+     "lock": "epicfight skill remove @s passive2 epicfight:bonebreaker"
+    }
+   ],
+   "parent": "machado2",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "ritmo",
+   "title": "Ritmo de Combate",
+   "description": "+5% de velocidade de ataque.",
+   "icon": "minecraft:feather",
+   "cost": 1,
+   "x": 0,
+   "y": 51,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "minecraft:generic.attack_speed",
+     "value": 0.05,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "postura"
+  },
+  {
+   "id": "technician",
+   "title": "Técnico",
+   "description": "Esquivas perfeitas recuperam stamina.\nEpic Fight: aprende Technician (slot passive3).",
+   "icon": "minecraft:clock",
+   "cost": 2,
+   "x": 0,
+   "y": 85,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s passive3 epicfight:technician",
+     "lock": "epicfight skill remove @s passive3 epicfight:technician"
+    }
+   ],
+   "parent": "ritmo",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "adrenaline",
+   "title": "Adrenalina",
+   "description": "Lutar alimenta sua stamina.\nEpic Fight: aprende Adrenaline Fiend (slot passive1).",
+   "icon": "minecraft:blaze_powder",
+   "cost": 2,
+   "x": 0,
+   "y": 119,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s passive1 epicfight:adrenaline_fiend",
+     "lock": "epicfight skill remove @s passive1 epicfight:adrenaline_fiend"
+    }
+   ],
+   "parent": "technician",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "tridente",
+   "title": "Lança do Mar",
+   "description": "+10% de dano com tridente.",
+   "icon": "minecraft:trident",
+   "cost": 1,
+   "x": -51,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:trident_damage",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "postura"
+  },
+  {
+   "id": "furia0",
+   "title": "Sangue Quente",
+   "description": "+5% de dano corpo a corpo.",
+   "icon": "minecraft:redstone",
+   "cost": 1,
+   "x": -85,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.05,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "tridente"
+  },
+  {
+   "id": "berserker",
+   "title": "Berserker",
+   "description": "Mais forte quanto menos vida.\nEpic Fight: aprende Berserker (slot passive2).",
+   "icon": "minecraft:fermented_spider_eye",
+   "cost": 2,
+   "x": -119,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s passive2 epicfight:berserker",
+     "lock": "epicfight skill remove @s passive2 epicfight:berserker"
+    }
+   ],
+   "parent": "furia0",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "pillager",
+   "title": "Saqueador de Fôlego",
+   "description": "Golpes roubam stamina do alvo.\nEpic Fight: aprende Stamina Pillager (slot passive3).",
+   "icon": "minecraft:sugar",
+   "cost": 2,
+   "x": -153,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s passive3 epicfight:stamina_pillager",
+     "lock": "epicfight skill remove @s passive3 epicfight:stamina_pillager"
+    }
+   ],
+   "parent": "berserker",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  }
+ ]
+}

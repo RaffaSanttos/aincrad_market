@@ -1,0 +1,189 @@
+{
+ "order": 4,
+ "title": "Artesão",
+ "description": "Coleta e ofício. Sobe minerando, cortando madeira e fabricando.",
+ "icon": "minecraft:iron_pickaxe",
+ "locked": false,
+ "own_xp": true,
+ "nodes": [
+  {
+   "id": "ferramentas",
+   "title": "Mãos Calejadas",
+   "description": "+5% de velocidade de mineração.",
+   "icon": "minecraft:iron_pickaxe",
+   "cost": 1,
+   "x": 0,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:mining_speed",
+     "value": 0.05,
+     "operation": "multiply_base"
+    }
+   ]
+  },
+  {
+   "id": "picareta",
+   "title": "Minerador",
+   "description": "+10% de velocidade com picareta.",
+   "icon": "minecraft:diamond_pickaxe",
+   "cost": 1,
+   "x": 0,
+   "y": -51,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:pickaxe_speed",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ferramentas"
+  },
+  {
+   "id": "picareta2",
+   "title": "Veio Rico",
+   "description": "+0,25 de fortuna.",
+   "icon": "minecraft:diamond",
+   "cost": 2,
+   "x": 0,
+   "y": -85,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:fortune",
+     "value": 0.25,
+     "operation": "addition"
+    }
+   ],
+   "parent": "picareta"
+  },
+  {
+   "id": "picareta3",
+   "title": "Veio Lendário",
+   "description": "+0,5 de fortuna.",
+   "icon": "minecraft:emerald",
+   "cost": 3,
+   "x": 0,
+   "y": -119,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:fortune",
+     "value": 0.5,
+     "operation": "addition"
+    }
+   ],
+   "parent": "picareta2"
+  },
+  {
+   "id": "machado",
+   "title": "Lenhador",
+   "description": "+10% de velocidade com machado.",
+   "icon": "minecraft:iron_axe",
+   "cost": 1,
+   "x": 51,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:axe_speed",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ferramentas"
+  },
+  {
+   "id": "machado2",
+   "title": "Serra Viva",
+   "description": "+15% de velocidade com machado.",
+   "icon": "minecraft:diamond_axe",
+   "cost": 2,
+   "x": 85,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:axe_speed",
+     "value": 0.15,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "machado"
+  },
+  {
+   "id": "pa",
+   "title": "Escavador",
+   "description": "+10% de velocidade com pá.",
+   "icon": "minecraft:iron_shovel",
+   "cost": 1,
+   "x": 0,
+   "y": 51,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:shovel_speed",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ferramentas"
+  },
+  {
+   "id": "pa2",
+   "title": "Terraplenagem",
+   "description": "+10% de velocidade para quebrar blocos.",
+   "icon": "minecraft:diamond_shovel",
+   "cost": 2,
+   "x": 0,
+   "y": 85,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:breaking_speed",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "pa"
+  },
+  {
+   "id": "ferreiro",
+   "title": "Ferreiro",
+   "description": "-10% no custo de reparo da bigorna.",
+   "icon": "minecraft:anvil",
+   "cost": 1,
+   "x": -51,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:repair_cost",
+     "value": -0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ferramentas"
+  },
+  {
+   "id": "ferreiro2",
+   "title": "Mestre Ferreiro",
+   "description": "-15% no custo de reparo da bigorna.",
+   "icon": "minecraft:smithing_table",
+   "cost": 2,
+   "x": -85,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:repair_cost",
+     "value": -0.15,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ferreiro"
+  }
+ ]
+}

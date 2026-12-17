@@ -1,0 +1,880 @@
+{
+ "order": 7,
+ "title": "Transcendência",
+ "description": "A aba para ficar OP. Abre no LV 100 e só usa pontos gerais de LV.",
+ "icon": "minecraft:nether_star",
+ "locked": true,
+ "own_xp": false,
+ "nodes": [
+  {
+   "id": "desperto",
+   "title": "Despertar",
+   "description": "+10% de dano corpo a corpo, à distância e mágico.",
+   "icon": "minecraft:nether_star",
+   "cost": 3,
+   "x": 0,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.1,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.1,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "special": true
+  },
+  {
+   "id": "death_harvest",
+   "title": "Colheita da Morte",
+   "description": "Matar fortalece o próximo golpe.\nEpic Fight: aprende Death Harvest (slot passive3).",
+   "icon": "minecraft:wither_skeleton_skull",
+   "cost": 5,
+   "x": 0,
+   "y": -51,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s passive3 epicfight:death_harvest",
+     "lock": "epicfight skill remove @s passive3 epicfight:death_harvest"
+    }
+   ],
+   "parent": "desperto",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "forbidden",
+   "title": "Força Proibida",
+   "description": "Usa vida no lugar da stamina.\nEpic Fight: aprende Forbidden Strength (slot passive2).",
+   "icon": "minecraft:crimson_fungus",
+   "cost": 5,
+   "x": 0,
+   "y": -85,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s passive2 epicfight:forbidden_strength",
+     "lock": "epicfight skill remove @s passive2 epicfight:forbidden_strength"
+    }
+   ],
+   "parent": "death_harvest",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "revelation",
+   "title": "Revelação",
+   "description": "Abre uma brecha para golpes críticos.\nEpic Fight: aprende Revelation (slot identity).",
+   "icon": "minecraft:ender_eye",
+   "cost": 5,
+   "x": 51,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s identity epicfight:revelation",
+     "lock": "epicfight skill remove @s identity epicfight:revelation"
+    }
+   ],
+   "parent": "desperto",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "meteor",
+   "title": "Golpe Meteoro",
+   "description": "Cai do céu esmagando tudo (troca a Revelação).\nEpic Fight: aprende Meteor Slam (slot identity).",
+   "icon": "minecraft:fire_charge",
+   "cost": 5,
+   "x": 85,
+   "y": 0,
+   "rewards": [
+    {
+     "type": "command",
+     "unlock": "epicfight skill add @s identity epicfight:meteor_slam",
+     "lock": "epicfight skill remove @s identity epicfight:meteor_slam"
+    }
+   ],
+   "parent": "revelation",
+   "special": true,
+   "requires": [
+    "epicfight"
+   ]
+  },
+  {
+   "id": "titan",
+   "title": "Corpo de Titã",
+   "description": "+10 de vida máxima.",
+   "icon": "minecraft:enchanted_golden_apple",
+   "cost": 4,
+   "x": 0,
+   "y": 51,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "minecraft:generic.max_health",
+     "value": 10,
+     "operation": "addition"
+    }
+   ],
+   "parent": "desperto"
+  },
+  {
+   "id": "titan2",
+   "title": "Pele Divina",
+   "description": "+10% de resistência a dano.",
+   "icon": "minecraft:netherite_chestplate",
+   "cost": 4,
+   "x": 0,
+   "y": 85,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.1,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "titan"
+  },
+  {
+   "id": "ascensao1",
+   "title": "Ascensão 1",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": -67,
+   "y": -19,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "desperto"
+  },
+  {
+   "id": "ascensao2",
+   "title": "Ascensão 2",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": -75,
+   "y": -47,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao1"
+  },
+  {
+   "id": "ascensao3",
+   "title": "Ascensão 3",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": -71,
+   "y": -80,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao2"
+  },
+  {
+   "id": "ascensao4",
+   "title": "Ascensão 4",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": -55,
+   "y": -113,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao3"
+  },
+  {
+   "id": "ascensao5",
+   "title": "Ascensão 5",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": -25,
+   "y": -142,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao4"
+  },
+  {
+   "id": "ascensao6",
+   "title": "Ascensão 6",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": 18,
+   "y": -162,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao5"
+  },
+  {
+   "id": "ascensao7",
+   "title": "Ascensão 7",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": 69,
+   "y": -168,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao6"
+  },
+  {
+   "id": "ascensao8",
+   "title": "Ascensão 8",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": 124,
+   "y": -157,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao7"
+  },
+  {
+   "id": "ascensao9",
+   "title": "Ascensão 9",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": 178,
+   "y": -128,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao8"
+  },
+  {
+   "id": "ascensao10",
+   "title": "Ascensão 10",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": 224,
+   "y": -80,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao9"
+  },
+  {
+   "id": "ascensao11",
+   "title": "Ascensão 11",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": 256,
+   "y": -16,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao10"
+  },
+  {
+   "id": "ascensao12",
+   "title": "Ascensão 12",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": 269,
+   "y": 60,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao11"
+  },
+  {
+   "id": "ascensao13",
+   "title": "Ascensão 13",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": 258,
+   "y": 141,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao12"
+  },
+  {
+   "id": "ascensao14",
+   "title": "Ascensão 14",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": 223,
+   "y": 220,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao13"
+  },
+  {
+   "id": "ascensao15",
+   "title": "Ascensão 15",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": 163,
+   "y": 289,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao14"
+  },
+  {
+   "id": "ascensao16",
+   "title": "Ascensão 16",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": 81,
+   "y": 341,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao15"
+  },
+  {
+   "id": "ascensao17",
+   "title": "Ascensão 17",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": -18,
+   "y": 368,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao16"
+  },
+  {
+   "id": "ascensao18",
+   "title": "Ascensão 18",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": -125,
+   "y": 367,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao17"
+  },
+  {
+   "id": "ascensao19",
+   "title": "Ascensão 19",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": -232,
+   "y": 334,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao18"
+  },
+  {
+   "id": "ascensao20",
+   "title": "Ascensão 20",
+   "description": "+1% de dano e +1% de resistência.",
+   "icon": "minecraft:experience_bottle",
+   "cost": 2,
+   "x": -330,
+   "y": 268,
+   "rewards": [
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:melee_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:ranged_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:magic_damage",
+     "value": 0.01,
+     "operation": "multiply_base"
+    },
+    {
+     "type": "attribute",
+     "attribute": "puffish_attributes:resistance",
+     "value": 0.01,
+     "operation": "multiply_base"
+    }
+   ],
+   "parent": "ascensao19"
+  }
+ ]
+}
