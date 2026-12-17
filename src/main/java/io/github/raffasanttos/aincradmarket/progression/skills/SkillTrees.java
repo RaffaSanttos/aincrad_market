@@ -140,6 +140,7 @@ public final class SkillTrees {
         long add = Math.max(1, Math.round(amount * Config.TREE_XP_MULTIPLIER.get()));
         tp.xp = tp.xp > Long.MAX_VALUE - add ? Long.MAX_VALUE : tp.xp + add;
         data.setDirty();
+        io.github.raffasanttos.aincradmarket.progression.ProgressionNetwork.XpGain.send(p, t.title(), add, false);
         int after = levelOf(tp.xp);
         if (after > before) {
             announce(p, t, after, after - before);

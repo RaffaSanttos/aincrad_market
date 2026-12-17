@@ -40,6 +40,7 @@ public final class Leveling {
     /** Soma XP e sobe quantos níveis couberem. Devolve quantos níveis subiu. */
     public static int addXp(ServerPlayer p, long amount) {
         if (amount <= 0) return 0;
+        ProgressionNetwork.XpGain.send(p, "LV", amount, true);
         ProgressionData data = ProgressionData.get(p.server);
         ProgressionData.Entry e = data.entry(p.getUUID());
         int before = e.level;

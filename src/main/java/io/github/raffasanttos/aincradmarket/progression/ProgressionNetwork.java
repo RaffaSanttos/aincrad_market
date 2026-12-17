@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 
 /** Canal próprio do LV, separado do canal do mercado. */
 public final class ProgressionNetwork {
-    private static final String VERSION = "5";
+    private static final String VERSION = "6";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(AincradMarket.MOD_ID, "progression"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -41,6 +41,22 @@ public final class ProgressionNetwork {
                 .decoder(b -> new UnlockNode(b.readUtf(64), b.readUtf(64))).consumerMainThread(UnlockNode::handle).add();
         CHANNEL.messageBuilder(OpenEnderChest.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder((m, b) -> {}).decoder(b -> new OpenEnderChest()).consumerMainThread(OpenEnderChest::handle).add();
+        CHANNEL.messageBuilder(XpGain.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((m, b) -> { b.writeUtf(m.label(), 64); b.writeVarLong(m.amount()); b.writeBoolean(m.lv()); })
+                .decoder(b -> new XpGain(b.readUtf(64), b.readVarLong(), b.readBoolean())).consumerMainThread(XpGain::handle).add();
+    }
+
+    /** XP ganho agora (LV ou árvore), para o aviso no canto esquerdo da tela. */
+    public record XpGain(String label, long amount, boolean lv) {
+        public static void send(ServerPlayer p, String label, long amount, boolean lv) {
+            if (amount > 0 && p.connection != null) ProgressionNetwork.send(p, new XpGain(label, amount, lv));
+        }
+
+        void handle(Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                    () -> () -> io.github.raffasanttos.aincradmarket.client.XpPopups.add(label, amount, lv));
+            ctx.get().setPacketHandled(true);
+        }
     }
 
     /** Bolso do Ender: a tecla pede, o servidor confere a habilidade e abre. */

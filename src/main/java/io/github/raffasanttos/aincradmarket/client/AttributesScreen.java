@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -65,7 +66,9 @@ public class AttributesScreen extends Screen {
     private final int[] pending = new int[AttributeType.values().length];
 
     private int px, py, pw, ph;
-    private int lx, lw, rx, rw, bodyY, bodyBottom, listTop, rowH;
+    private int sx, sw, lx, lw, rx, rw, bodyY, bodyBottom, listTop, rowH;
+    /** Coluna de status (totais do personagem) só quando a tela é larga o bastante. */
+    private boolean showStatus;
     private int tileX0 = -1, tileY = -1, tilesPerRow = 1;
     /** Animações por tempo real (ms), não por tick: ficam suaves em qualquer FPS. */
     private long openedAt = -1, selectAt, lastFrame;
@@ -95,7 +98,7 @@ public class AttributesScreen extends Screen {
         clearWidgets();
         minus.clear();
         plus.clear();
-        pw = Mth.clamp(width - 40, 320, 500);
+        pw = Mth.clamp(width - 40, 320, 660);
         ph = Mth.clamp(height - 40, 240, 330);
         px = (width - pw) / 2;
         py = Math.max(TAB_H + 4, (height - ph) / 2 + TAB_H / 2);
@@ -117,8 +120,11 @@ public class AttributesScreen extends Screen {
 
         bodyY = py + HEADER_H + 6;
         bodyBottom = py + ph - 18;
-        lx = px + 8;
-        lw = Mth.clamp(pw * 46 / 100, 170, 230);
+        showStatus = pw >= 470;
+        sx = px + 8;
+        sw = showStatus ? Mth.clamp(pw * 27 / 100, 130, 175) : 0;
+        lx = showStatus ? sx + sw + 6 : px + 8;
+        lw = Mth.clamp((px + pw - 8 - lx) * 52 / 100, 170, 230);
         rx = lx + lw + 6;
         rw = px + pw - 8 - rx;
         listTop = bodyY + 32;
@@ -250,6 +256,7 @@ public class AttributesScreen extends Screen {
             g.drawString(font, off, px + (pw - font.width(off)) / 2, py + HEADER_H + 20, MarketScreen.RED, false);
         } else {
             drawHeader(g);
+            if (showStatus) drawStatus(g);
             drawList(g, mx, my);
             float slide = 1F - ease(Mth.clamp((now - selectAt) / 180F, 0F, 1F));
             g.pose().pushPose();
@@ -305,7 +312,100 @@ public class AttributesScreen extends Screen {
         return right - w;
     }
 
-    /** Coluna da esquerda: pontos, os 8 atributos (atual » novo) e Confirmar/Limpar. */
+    /**
+     * Coluna de status: o valor total de cada atributo do jogo que os pontos mexem (vida máxima, estamina,
+     * armadura...), contando tudo (base, equipamento, árvores). Com pontos pendentes, mostra "agora » depois".
+     */
+    private void drawStatus(GuiGraphics g) {
+        round(g, sx, bodyY, sw, bodyBottom - bodyY, MarketScreen.WHITE);
+        g.drawString(font, "Status", sx + 6, bodyY + 6, MarketScreen.GOLD, false);
+        g.fill(sx + 4, bodyY + 16, sx + sw - 4, bodyY + 17, MarketScreen.LINE);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+
+        int[] next = new int[pending.length];
+        for (int i = 0; i < next.length; i++) next[i] = ClientProgression.attribute(i) + pending[i];
+
+        // Um atributo do jogo por linha, na ordem do config, sem repetir
+        Map<ResourceLocation, List<Attributes.Effect>> byAttr = new java.util.LinkedHashMap<>();
+        for (Attributes.Effect fx : Attributes.effects())
+            if (fx.resolve() != null) byAttr.computeIfAbsent(fx.attribute(), k -> new ArrayList<>()).add(fx);
+
+        int y = bodyY + 21, right = sx + sw - 6;
+        for (Map.Entry<ResourceLocation, List<Attributes.Effect>> e : byAttr.entrySet()) {
+            if (y > bodyBottom - 10) break;
+            Attribute attr = e.getValue().get(0).resolve();
+            AttributeInstance inst = mc.player.getAttribute(attr);
+            if (inst == null) continue;
+            boolean mine = e.getValue().stream().anyMatch(fx -> fx.type() == selected);
+            if (mine) g.fill(sx + 2, y - 1, sx + 4, y + 9, MarketScreen.ACCENT);
+
+            double now = inst.getValue();
+            double then = predict(inst, e.getValue(), next);
+            String nowText = total(e.getKey(), now);
+            boolean changes = Math.abs(then - now) > 1e-6;
+            int nameRight;
+            if (changes) {
+                String thenText = total(e.getKey(), then);
+                int afterW = font.width(thenText), arrowW = font.width(ARROW) + 6;
+                g.drawString(font, thenText, right - afterW, y, BLUE, false);
+                g.drawString(font, ARROW, right - afterW - arrowW + 3, y, MarketScreen.TEXT_DIM, false);
+                int beforeRight = right - afterW - arrowW;
+                g.drawString(font, nowText, beforeRight - font.width(nowText), y, MarketScreen.TEXT_DIM, false);
+                nameRight = beforeRight - font.width(nowText) - 4;
+            } else {
+                g.drawString(font, nowText, right - font.width(nowText), y, MarketScreen.TEXT, false);
+                nameRight = right - font.width(nowText) - 4;
+            }
+            fit(g, Component.translatable(attr.getDescriptionId()).getString(), sx + 7, y, nameRight - (sx + 7),
+                    mine ? MarketScreen.TEXT : MarketScreen.TEXT_DIM, false);
+            y += 11;
+        }
+    }
+
+    /**
+     * O valor que o atributo terá com os níveis {@code next}: refaz a conta do jogo (base + somas, × base, × total)
+     * trocando só os nossos modificadores, e mantendo os de equipamento, árvores e outros mods.
+     */
+    private static double predict(AttributeInstance inst, List<Attributes.Effect> ours, int[] next) {
+        Map<java.util.UUID, Attributes.Effect> byId = new java.util.HashMap<>();
+        for (Attributes.Effect fx : ours) byId.put(fx.uuid(), fx);
+        double add = 0, base = 0, total = 1;
+        java.util.Set<java.util.UUID> seen = new java.util.HashSet<>();
+        List<AttributeModifier> mods = new ArrayList<>(inst.getModifiers());
+        for (AttributeModifier m : mods) {
+            Attributes.Effect fx = byId.get(m.getId());
+            double amount = m.getAmount();
+            if (fx != null) {
+                seen.add(m.getId());
+                amount = Attributes.effective(next[fx.type().ordinal()]) * fx.perPoint();
+            }
+            switch (m.getOperation()) {
+                case ADDITION -> add += amount;
+                case MULTIPLY_BASE -> base += amount;
+                case MULTIPLY_TOTAL -> total *= 1 + amount;
+            }
+        }
+        for (Attributes.Effect fx : ours) {
+            if (seen.contains(fx.uuid())) continue; // ainda sem modificador (nível 0)
+            double amount = Attributes.effective(next[fx.type().ordinal()]) * fx.perPoint();
+            switch (fx.op()) {
+                case ADDITION -> add += amount;
+                case MULTIPLY_BASE -> base += amount;
+                case MULTIPLY_TOTAL -> total *= 1 + amount;
+            }
+        }
+        double d = inst.getBaseValue() + add;
+        return inst.getAttribute().sanitizeValue((d + d * base) * total);
+    }
+
+    /** Valor total: atributos percentuais (Apothic, resistência a repulsão) em %, o resto em número. */
+    private static String total(ResourceLocation id, double v) {
+        boolean percent = id.getNamespace().equals("attributeslib") || id.getPath().endsWith("knockback_resistance");
+        return percent ? trim(v * 100) + "%" : trim(v);
+    }
+
+    /** Coluna do meio: pontos, os 8 atributos (atual » novo) e Confirmar/Limpar. */
     private void drawList(GuiGraphics g, int mx, int my) {
         round(g, lx, bodyY, lw, bodyBottom - bodyY, MarketScreen.WHITE);
 
