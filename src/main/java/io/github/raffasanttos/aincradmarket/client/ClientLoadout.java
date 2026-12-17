@@ -49,6 +49,14 @@ public final class ClientLoadout {
         }
     }
 
+    /** Abre a tela de habilidades equipadas; ESC volta para a tela de onde veio (o menu do Aincrad UI). */
+    public static boolean open() {
+        if (!available()) return false;
+        Minecraft mc = Minecraft.getInstance();
+        mc.setScreen(new LoadoutScreen(mc.screen));
+        return true;
+    }
+
     public static void equip(String slot, String skillId) {
         if (available()) Network.CHANNEL.sendToServer(new Network.LoadoutChange(slot, skillId == null ? "" : skillId));
     }

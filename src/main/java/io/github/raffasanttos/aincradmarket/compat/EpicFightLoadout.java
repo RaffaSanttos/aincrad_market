@@ -67,14 +67,51 @@ public final class EpicFightLoadout {
         return s == null ? "" : s.getDisplayName().getString();
     }
 
+    /** Descrição detalhada: a nossa (aincradmarket.efskill.<id>) ou, se não houver, a do livro do Epic Fight. */
     public static String description(Skill s) {
         if (s == null) return "";
+        Object[] args;
         try {
-            Object[] args = s.getTooltipArgsOfScreen(new ArrayList<>()).toArray();
-            return Component.translatable(s.getTranslationKey() + ".tooltip", args).getString();
+            args = s.getTooltipArgsOfScreen(new ArrayList<>()).toArray();
         } catch (Throwable t) {
-            return Component.translatable(s.getTranslationKey() + ".tooltip").getString();
+            args = new Object[0];
         }
+        String ours = "aincradmarket.efskill." + id(s).replace(':', '.');
+        String key = net.minecraft.locale.Language.getInstance().has(ours) ? ours : s.getTranslationKey() + ".tooltip";
+        return Component.translatable(key, args).getString();
+    }
+
+    /** Números do livro: custo (stamina, recarga, vida ou carga), duração e bônus de atributo. */
+    public static List<String> stats(Skill s) {
+        List<String> out = new ArrayList<>();
+        if (s == null) return out;
+        try {
+            float c = s.getConsumption();
+            String n = c == Math.floor(c) ? String.valueOf((int) c) : String.format(Locale.ROOT, "%.1f", c);
+            switch (s.getResourceType()) {
+                case STAMINA -> { if (c > 0) out.add("Stamina " + n); }
+                case COOLDOWN -> { if (c > 0) out.add("Recarga " + n + "s"); }
+                case HEALTH -> { if (c > 0) out.add("Vida " + n); }
+                case WEAPON_CHARGE -> { if (c > 0) out.add("Carga " + n); }
+                default -> {}
+            }
+            if (s.getMaxDuration() > 0) out.add("Duração " + (s.getMaxDuration() / 20) + "s");
+            for (var e : s.getModfierEntry()) {
+                var mod = e.getValue();
+                double v = mod.getAmount();
+                String amount = switch (mod.getOperation()) {
+                    case ADDITION -> (v >= 0 ? "+" : "") + trim(v);
+                    default -> (v >= 0 ? "+" : "") + trim(v * 100) + "%";
+                };
+                out.add(amount + " " + Component.translatable(e.getKey().getDescriptionId()).getString());
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
+    private static String trim(double v) {
+        return v == Math.rint(v) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%.1f", v);
     }
 
     /** Habilidades aprendidas que cabem no slot, por nome. */
@@ -173,6 +210,36 @@ public final class EpicFightLoadout {
         for (Skill s : learnedFor(cap, slot)) {
             String state = here != null && here.getSkill() == s ? "equipped" : cap.isEquipping(s) ? "other" : "";
             out.add(new String[]{id(s), name(s), description(s), state});
+        }
+        return out;
+    }
+
+    /** Tudo o que a tela mostra de uma habilidade. */
+    public record Info(String id, String name, ResourceLocation icon, List<String> stats, String description) {}
+
+    public static Info info(Skill s) {
+        return s == null ? null : new Info(id(s), name(s), s.getSkillTexture(), stats(s), description(s));
+    }
+
+    /** Um espaço com o que está nele (info null = vazio) e as aprendidas que cabem nele. */
+    public record SlotView(String slot, String label, Info equipped, List<Info> options, List<String> elsewhere, int cooldown) {}
+
+    public static List<SlotView> clientView(Player p) {
+        List<SlotView> out = new ArrayList<>();
+        CapabilitySkill cap = cap(p);
+        if (cap == null) return out;
+        for (String name : SLOTS) {
+            SkillSlot slot = slot(name);
+            SkillContainer c = slot == null ? null : cap.getSkillContainerFor(slot);
+            if (c == null) continue;
+            List<Info> opts = new ArrayList<>();
+            List<String> other = new ArrayList<>();
+            for (Skill s : learnedFor(cap, slot)) {
+                opts.add(info(s));
+                if (c.getSkill() != s && cap.isEquipping(s)) other.add(id(s));
+            }
+            out.add(new SlotView(name, label(name), info(c.getSkill()), opts, other,
+                    c.onReplaceCooldown() ? c.getReplaceCooldown() / 20 + 1 : 0));
         }
         return out;
     }
