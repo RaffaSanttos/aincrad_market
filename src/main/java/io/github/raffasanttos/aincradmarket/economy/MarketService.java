@@ -22,7 +22,7 @@ public final class MarketService {
     private MarketService() {}
 
     public static int requiredLevel(Item item) {
-        return Config.requiredLevel(Values.of(item));
+        return Values.requiredLevel(item);
     }
 
     public static boolean meetsLevel(ServerPlayer p, Item item) {
@@ -32,6 +32,11 @@ public final class MarketService {
     public static Result buy(ServerPlayer p, Item item, int count) {
         if (count < 1) return Result.fail("Quantidade inválida.");
         count = Math.min(count, MAX_BUY);
+        // Moeda de Col: "comprar" é sacar do saldo pelo valor de face (sem taxa, sem XP de comércio).
+        if (ColCoins.isCoin(item)) {
+            Result r = ColCoins.withdraw(p, ColCoins.value(item) * count);
+            return r;
+        }
         long value = Values.of(item);
         if (value <= 0) return Result.fail("Esse item não está à venda.");
         if (!meetsLevel(p, item)) return Result.fail("Precisa do nível " + requiredLevel(item) + " para comprar isso.");
@@ -54,6 +59,13 @@ public final class MarketService {
         long unit = Values.unit(stack);
         if (unit <= 0) return Result.fail("O mercado não compra esse item.");
         count = Math.min(count, stack.getCount());
+        if (ColCoins.isCoin(stack.getItem())) {
+            long face = ColCoins.value(stack) * count;
+            stack.shrink(count);
+            inv.setChanged();
+            Col.add(p, face);
+            return new Result(true, "Depositou " + Col.format(face) + ".", face);
+        }
         long total = io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects.sellPrice(p, Values.sellTotal(unit, count), Values.buyTotal(unit, count));
         String name = stack.getHoverName().getString();
         stack.shrink(count);
@@ -80,6 +92,11 @@ public final class MarketService {
             }
         }
         inv.setChanged();
+        if (ColCoins.isCoin(template.getItem())) {
+            long face = ColCoins.value(template) * sold;
+            Col.add(p, face);
+            return new Result(true, "Depositou " + Col.format(face) + ".", face);
+        }
         long total = io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects.sellPrice(p, Values.sellTotal(unit, sold), Values.buyTotal(unit, sold));
         Col.add(p, total);
         io.github.raffasanttos.aincradmarket.progression.skills.TreeXp.onTrade(p, total);

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "aincradmarket:col_coin_bronze",
+    "aincradmarket:col_coin_silver",
+    "aincradmarket:col_coin_gold",
+    "aincradmarket:col_coin_platinum"
+  ]
+}

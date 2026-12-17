@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "aincradmarket:item/col_coin_bronze" } }

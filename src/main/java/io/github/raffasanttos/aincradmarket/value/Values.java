@@ -59,6 +59,8 @@ public final class Values {
      */
     public static long unit(ItemStack stack) {
         if (stack.isEmpty()) return 0;
+        long coin = io.github.raffasanttos.aincradmarket.economy.ColCoins.value(stack);
+        if (coin > 0) return coin;
         long v = of(stack.getItem());
         long rarity = Bonuses.rarity(stack);
         if (v <= 0) return rarity;
@@ -72,6 +74,23 @@ public final class Values {
     /** Valor do stack inteiro. */
     public static long total(ItemStack stack) {
         return unit(stack) * stack.getCount();
+    }
+
+    /** Compra de um item, já tratando as moedas de Col (valor de face, sem taxa). */
+    public static long buyFor(Item item, long count) {
+        long coin = io.github.raffasanttos.aincradmarket.economy.ColCoins.value(item);
+        return coin > 0 ? coin * Math.max(0, count) : buyTotal(of(item), count);
+    }
+
+    /** Venda de um stack, já tratando as moedas de Col (valor de face, sem taxa). */
+    public static long sellFor(ItemStack stack, long count) {
+        long coin = io.github.raffasanttos.aincradmarket.economy.ColCoins.value(stack);
+        return coin > 0 ? coin * Math.max(0, count) : sellTotal(unit(stack), count);
+    }
+
+    /** Nível para comprar (moedas de Col não pedem nível). */
+    public static int requiredLevel(Item item) {
+        return io.github.raffasanttos.aincradmarket.economy.ColCoins.isCoin(item) ? 0 : Config.requiredLevel(of(item));
     }
 
     /** Preço de compra de uma unidade. */

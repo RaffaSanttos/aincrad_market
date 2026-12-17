@@ -27,6 +27,11 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue MERCHANT_MIN_DISCOUNT;
     public static final ForgeConfigSpec.DoubleValue MERCHANT_MAX_DISCOUNT;
     public static final ForgeConfigSpec.BooleanValue VANGUARD_COL;
+    public static final ForgeConfigSpec.LongValue VANGUARD_COL_PER_COIN;
+    public static final ForgeConfigSpec.DoubleValue COIN_DROP_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue COIN_DROP_PER_HEALTH;
+    public static final ForgeConfigSpec.DoubleValue COIN_DROP_ELITE;
+    public static final ForgeConfigSpec.DoubleValue COIN_DROP_BOSS;
     public static final ForgeConfigSpec.IntValue STORAGE_MAX_LINKS;
     public static final ForgeConfigSpec.IntValue STORAGE_GROUP_LIMIT;
     public static final ForgeConfigSpec.BooleanValue STORAGE_LOAD_CHUNKS;
@@ -106,8 +111,20 @@ public final class Config {
         b.pop();
 
         b.push("vanguard");
-        VANGUARD_COL = b.comment("Epic Vanguard: o que faltar de moedas para recrutar pode ser pago em Col (valor da moeda no mercado)")
+        VANGUARD_COL = b.comment("Epic Vanguard usa as moedas de Col no lugar da Moeda de Ouro (recrutar, editais e receitas)")
                 .define("payRecruitWithCol", true);
+        VANGUARD_COL_PER_COIN = b.comment("Quanto vale uma Moeda de Ouro do Vanguard em Col: preços do Vanguard (20 moedas = 2.000 Col)",
+                        "e valor das Moedas de Ouro antigas no mercado")
+                .defineInRange("colPerGoldCoin", 100L, 1L, 1_000_000L);
+        b.pop();
+
+        b.push("coinDrops");
+        COIN_DROP_CHANCE = b.comment("Chance de um inimigo comum largar moedas de Col (elites e bosses sempre largam)")
+                .defineInRange("chance", 0.35, 0.0, 1.0);
+        COIN_DROP_PER_HEALTH = b.comment("Col por ponto de vida máxima do mob (sorteado entre 50% e 150%)")
+                .defineInRange("colPerHealth", 0.5, 0.0, 10000.0);
+        COIN_DROP_ELITE = b.comment("Multiplicador para elites").defineInRange("eliteMultiplier", 4.0, 0.0, 10000.0);
+        COIN_DROP_BOSS = b.comment("Multiplicador para bosses").defineInRange("bossMultiplier", 20.0, 0.0, 10000.0);
         b.pop();
 
         b.push("storage");

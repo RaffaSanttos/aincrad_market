@@ -67,7 +67,7 @@ public final class TravelingMerchant {
         List<Item> pool = new ArrayList<>();
         for (Item item : BuiltInRegistries.ITEM) {
             long v = Values.of(item);
-            if (v < min || v > max || item == Items.ENCHANTED_BOOK) continue;
+            if (v < min || v > max || item == Items.ENCHANTED_BOOK || io.github.raffasanttos.aincradmarket.economy.ColCoins.isCoin(item)) continue;
             String path = BuiltInRegistries.ITEM.getKey(item).getPath();
             if (path.contains("spawn_egg") || path.contains("command_block")) continue;
             pool.add(item);

@@ -95,11 +95,33 @@ public final class MarketCommand {
                                                     LongArgumentType.getLong(c, "amount")))))));
         }
 
+        // Moedas de Col: sacar do saldo e depositar as moedas do inventário.
+        for (String name : new String[]{"sacar", "withdraw"}) {
+            root.then(Commands.literal(name)
+                    .then(Commands.argument("amount", LongArgumentType.longArg(1))
+                            .executes(c -> coinResult(c, io.github.raffasanttos.aincradmarket.economy.ColCoins.withdraw(
+                                    c.getSource().getPlayerOrException(), LongArgumentType.getLong(c, "amount"))))));
+        }
+        for (String name : new String[]{"depositar", "deposit"}) {
+            root.then(Commands.literal(name)
+                    .executes(c -> coinResult(c, io.github.raffasanttos.aincradmarket.economy.ColCoins.depositAll(
+                            c.getSource().getPlayerOrException()))));
+        }
+
         root.then(Commands.literal("convertemc").executes(c -> convertEmc(c, c.getSource().getPlayerOrException(), false))
                 .then(Commands.argument("player", EntityArgument.player()).requires(s -> s.hasPermission(2))
                         .executes(c -> convertEmc(c, EntityArgument.getPlayer(c, "player"), true))));
 
         d.register(root);
+    }
+
+    private static int coinResult(CommandContext<CommandSourceStack> c, io.github.raffasanttos.aincradmarket.economy.MarketService.Result r) {
+        if (!r.ok()) {
+            c.getSource().sendFailure(Component.literal(r.message()));
+            return 0;
+        }
+        c.getSource().sendSuccess(() -> Component.literal(r.message()).withStyle(ChatFormatting.GOLD), false);
+        return (int) Math.min(Integer.MAX_VALUE, r.amount());
     }
 
     private static int balance(CommandContext<CommandSourceStack> c, ServerPlayer p) {

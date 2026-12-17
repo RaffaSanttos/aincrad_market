@@ -39,7 +39,7 @@ public final class ValueTooltip {
             event.getToolTip().add(Component.literal("Pilha: ").withStyle(ChatFormatting.GRAY)
                     .append(Component.literal(col(unit * stack.getCount())).withStyle(ChatFormatting.GOLD)));
         }
-        int level = Config.requiredLevel(Values.of(stack.getItem()));
+        int level = Values.requiredLevel(stack.getItem());
         if (level > 0) {
             var player = Minecraft.getInstance().player;
             boolean ok = player != null && (ClientProgression.level() >= level || player.isCreative());

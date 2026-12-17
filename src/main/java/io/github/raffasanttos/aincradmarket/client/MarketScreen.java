@@ -41,6 +41,7 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
 
     private enum Cat {
         ALL("Todos", i -> true),
+        COINS("Moedas", io.github.raffasanttos.aincradmarket.economy.ColCoins::isCoin),
         BLOCKS("Blocos", i -> i instanceof BlockItem),
         GEAR("Equipamento", i -> !(i instanceof BlockItem) && (i instanceof ArmorItem || i.canBeDepleted())),
         FOOD("Comida", i -> !(i instanceof BlockItem) && i.isEdible()),
@@ -284,17 +285,19 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
 
     private boolean levelOk(Item item) {
         Player p = minecraft.player;
-        return p != null && (p.isCreative() || ClientProgression.level() >= Config.requiredLevel(Values.of(item)));
+        return p != null && (p.isCreative() || ClientProgression.level() >= Values.requiredLevel(item));
     }
 
     private int maxQty() {
         if (selected == null) return 1;
         if (tab == Tab.SELL) return selected.stack().getCount();
-        long unit = Values.of(selected.stack().getItem());
+        Item selItem = selected.stack().getItem();
+        long unit = Values.of(selItem);
         if (unit <= 0) return 1;
-        long n = (long) Math.floor(balance() / (unit * Config.BUY_MULTIPLIER.get()));
+        long coin = io.github.raffasanttos.aincradmarket.economy.ColCoins.value(selItem);
+        long n = coin > 0 ? balance() / coin : (long) Math.floor(balance() / (unit * Config.BUY_MULTIPLIER.get()));
         n = Math.min(n, MarketService.MAX_BUY);
-        while (n > 1 && Values.buyTotal(unit, n) > balance()) n--;
+        while (n > 1 && Values.buyFor(selItem, n) > balance()) n--;
         return (int) Math.max(1, n);
     }
 
@@ -320,7 +323,7 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
         if (tab == Tab.BUY) {
             if (has) {
                 Item item = selected.stack().getItem();
-                long total = Values.buyTotal(Values.of(item), qty);
+                long total = Values.buyFor(item, qty);
                 action.active = levelOk(item) && total <= balance();
             } else {
                 action.active = false;
@@ -429,7 +432,7 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
             return;
         }
         long sum = 0;
-        for (Entry e : list) sum += Values.sellTotal(Values.unit(e.stack()), e.stack().getCount());
+        for (Entry e : list) sum += Values.sellFor(e.stack(), e.stack().getCount());
         String what = list.size() == 1
                 ? list.get(0).stack().getCount() + "x " + list.get(0).stack().getHoverName().getString()
                 : list.size() + " pilhas de itens";
@@ -515,7 +518,7 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
             if (tab != Tab.BUY) g.renderItemDecorations(font, e.stack(), x + 1, y + 1);
             if (tab == Tab.BUY) {
                 Item item = e.stack().getItem();
-                if (!levelOk(item) || Values.buyPrice(Values.of(item)) > bal) {
+                if (!levelOk(item) || Values.buyFor(item, 1) > bal) {
                     g.pose().pushPose();
                     g.pose().translate(0, 0, 300);
                     g.fill(x + 1, y + 15, x + 16, y + 16, RED);
@@ -573,15 +576,16 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
         if (tab == Tab.BUY) {
             Item item = st.getItem();
             long unit = Values.of(item);
-            g.drawString(font, "Preço: " + Col.format(Values.buyPrice(unit)), dx, ly, GOLD, false);
-            int lvl = Config.requiredLevel(unit);
+            boolean coin = io.github.raffasanttos.aincradmarket.economy.ColCoins.isCoin(item);
+            g.drawString(font, (coin ? "Sacar: " : "Preço: ") + Col.format(Values.buyFor(item, 1)), dx, ly, GOLD, false);
+            int lvl = Values.requiredLevel(item);
             if (lvl > 0) g.drawString(font, "Nível " + lvl + " para comprar", dx, ly + 11, levelOk(item) ? GREEN : RED, false);
-            total = Values.buyTotal(unit, qty);
+            total = Values.buyFor(item, qty);
         } else {
             long unit = Values.unit(st);
             g.drawString(font, "Valor: " + Col.format(unit), dx, ly, GOLD, false);
             g.drawString(font, "Na pilha: " + st.getCount(), dx, ly + 11, TEXT_DIM, false);
-            total = Values.sellTotal(unit, qty);
+            total = Values.sellFor(st, qty);
         }
 
         String q = "Qtd: " + qty;
@@ -595,7 +599,7 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
         }
         if (tab == Tab.SELL) {
             int same = identicalCount();
-            g.drawString(font, "Iguais: " + same + " → " + Col.format(Values.sellTotal(Values.unit(st), same)), dx, ty + 11, TEXT_DIM, false);
+            g.drawString(font, "Iguais: " + same + " → " + Col.format(Values.sellFor(st, same)), dx, ty + 11, TEXT_DIM, false);
         }
     }
 }

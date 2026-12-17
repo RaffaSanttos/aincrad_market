@@ -42,6 +42,16 @@ public final class ModRegistry {
             () -> new io.github.raffasanttos.aincradmarket.storage.StorageCrystalItem(new Item.Properties().stacksTo(1)
                     .rarity(net.minecraft.world.item.Rarity.RARE)));
 
+    // Moedas de Col: 1, 100, 1.000 e 10.000 (ver economy.ColCoins).
+    public static final RegistryObject<Item> COL_COIN_BRONZE = coin("col_coin_bronze", net.minecraft.world.item.Rarity.COMMON);
+    public static final RegistryObject<Item> COL_COIN_SILVER = coin("col_coin_silver", net.minecraft.world.item.Rarity.COMMON);
+    public static final RegistryObject<Item> COL_COIN_GOLD = coin("col_coin_gold", net.minecraft.world.item.Rarity.UNCOMMON);
+    public static final RegistryObject<Item> COL_COIN_PLATINUM = coin("col_coin_platinum", net.minecraft.world.item.Rarity.RARE);
+
+    private static RegistryObject<Item> coin(String id, net.minecraft.world.item.Rarity rarity) {
+        return ITEMS.register(id, () -> new io.github.raffasanttos.aincradmarket.item.ColCoinItem(new Item.Properties().rarity(rarity)));
+    }
+
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<MarketCounterBlockEntity>> MARKET_COUNTER_BE =
             BLOCK_ENTITIES.register("market_counter",
@@ -62,6 +72,12 @@ public final class ModRegistry {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(HIRING_LETTER);
             event.accept(STORAGE_CRYSTAL);
+        }
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            event.accept(COL_COIN_BRONZE);
+            event.accept(COL_COIN_SILVER);
+            event.accept(COL_COIN_GOLD);
+            event.accept(COL_COIN_PLATINUM);
         }
     }
 }

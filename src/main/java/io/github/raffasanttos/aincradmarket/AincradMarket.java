@@ -66,6 +66,7 @@ public class AincradMarket {
         MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onHurt);
         MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOW, io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onDamage);
         MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onDrops);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.economy.CoinDrops::onDrops);
         MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onEffect);
         MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onEat);
         MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onXpPickup);

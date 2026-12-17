@@ -3,5 +3,9 @@
   "item.aincradmarket.hiring_letter": "Hiring Letter",
   "item.aincradmarket.storage_crystal": "Storage Crystal",
   "key.categories.aincradmarket": "Aincrad Market",
-  "key.aincradmarket.attributes": "Attributes"
+  "key.aincradmarket.attributes": "Attributes",
+  "item.aincradmarket.col_coin_bronze": "Bronze Col",
+  "item.aincradmarket.col_coin_silver": "Silver Col",
+  "item.aincradmarket.col_coin_gold": "Gold Col",
+  "item.aincradmarket.col_coin_platinum": "Platinum Col"
 }

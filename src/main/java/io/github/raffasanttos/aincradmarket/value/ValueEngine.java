@@ -86,6 +86,11 @@ public final class ValueEngine {
             Item item = BuiltInRegistries.ITEM.getOptional(e.getKey()).orElse(null);
             if (item != null && item != Items.AIR) fixed.put(item, e.getValue());
         }
+        // Moedas de Col valem sempre o valor de face (nem valor à mão muda isso).
+        for (var c : io.github.raffasanttos.aincradmarket.economy.ColCoins.Coin.values()) fixed.put(c.item.get(), c.value);
+        // Moedas de Ouro antigas do Epic Vanguard (a receita delas some quando as moedas de Col assumem).
+        BuiltInRegistries.ITEM.getOptional(new ResourceLocation("epicvanguard", "gold_coin"))
+                .ifPresent(gold -> fixed.putIfAbsent(gold, Config.VANGUARD_COL_PER_COIN.get()));
         int seeds = fixed.size();
 
         // 3. Receitas.
