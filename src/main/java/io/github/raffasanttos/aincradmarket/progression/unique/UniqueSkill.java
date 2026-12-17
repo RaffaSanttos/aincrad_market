@@ -75,7 +75,31 @@ public enum UniqueSkill {
     QUEBRA_OBSIDIANA(AttributeType.OFI, 12, "minecraft:obsidian", "Quebra-Obsidiana",
             e -> "Blocos muito duros (obsidiana e afins) quebram " + num(obsidian(e)) + "× mais rápido."),
     CACADOR_DE_TESOUROS(AttributeType.OFI, 20, "minecraft:diamond", "Caçador de Tesouros",
-            e -> pct(treasure(e)) + " de chance de um minério largar o drop em dobro (sem Toque Suave).");
+            e -> pct(treasure(e)) + " de chance de um minério largar o drop em dobro (sem Toque Suave)."),
+
+    // ---- 0.8.0: o que faltava para substituir o Just Leveling (ficam no fim por causa da máscara de bits)
+    FOLEGO_PROFUNDO(AttributeType.END, 15, "minecraft:turtle_helmet", "Fôlego Profundo",
+            e -> "O ar debaixo d'água dura " + num(deepBreath(e)) + "× mais."),
+    PASSO_DE_NEVE(AttributeType.VIT, 10, "minecraft:leather_boots", "Passo de Neve",
+            e -> "Anda sobre a neve fofa sem afundar e não congela nela. Agache para descer."),
+    ANCORA(AttributeType.VIT, 15, "minecraft:shulker_shell", "Âncora",
+            e -> "Projéteis de shulker não fazem mais levitar."),
+    IMPETO_DO_ARQUEIRO(AttributeType.DES, 8, "minecraft:bow", "Ímpeto do Arqueiro",
+            e -> "Acertar uma flecha dá Velocidade II por " + secs(archerSpeed(e), 0) + "."),
+    LONGO_ALCANCE(AttributeType.DES, 22, "minecraft:trident", "Longo Alcance",
+            e -> "+" + num(attackReach(e)) + " bloco(s) de alcance de ataque."),
+    ESSENCIA_DURADOURA(AttributeType.INT, 8, "minecraft:potion", "Essência Duradoura",
+            e -> "Poções benéficas que você bebe duram " + pct(potionTime(e)) + " a mais."),
+    PASSO_DO_ENDER(AttributeType.INT, 12, "minecraft:ender_pearl", "Passo do Ender",
+            e -> "Teleportar com pérola do ender não causa dano."),
+    ALQUIMISTA(AttributeType.INT, 20, "minecraft:brewing_stand", "Alquimista",
+            e -> "Poções benéficas que você bebe ganham +1 nível."),
+    BOLSO_DO_ENDER(AttributeType.INT, 25, "minecraft:ender_chest", "Bolso do Ender",
+            e -> "Abre o baú do ender de qualquer lugar com uma tecla (defina em Controles → Aincrad Market)."),
+    BRACO_LONGO(AttributeType.OFI, 8, "minecraft:scaffolding", "Braço Longo",
+            e -> "+" + num(blockReach(e)) + " bloco(s) de alcance para quebrar e colocar blocos."),
+    MAOS_HABILIDOSAS(AttributeType.OFI, 15, "minecraft:crafting_table", "Mãos Habilidosas",
+            e -> pct(craftRefund(e)) + " de chance de um craft devolver um dos ingredientes (receitas com 2 ou mais ingredientes diferentes).");
 
     public final AttributeType attribute;
     public final int requirement;
@@ -149,6 +173,12 @@ public enum UniqueSkill {
     public static double seller(double e) { return clamp(0.05 + e * 0.002, 0.2); }
     public static double obsidian(double e) { return clamp(3 + e * 0.05, 8); }
     public static double treasure(double e) { return clamp(0.08 + e * 0.003, 0.35); }
+    public static double deepBreath(double e) { return clamp(1.5 + e * 0.02, 3.0); }
+    public static double archerSpeed(double e) { return clamp(3 + e * 0.05, 8); }
+    public static double attackReach(double e) { return clamp(0.5 + e * 0.03, 2.0); }
+    public static double potionTime(double e) { return clamp(0.25 + e * 0.01, 1.0); }
+    public static double blockReach(double e) { return clamp(1 + e * 0.04, 3.0); }
+    public static double craftRefund(double e) { return clamp(0.125 + e * 0.002, 0.25); }
 
     static String pct(double v) {
         double p = v * 100;

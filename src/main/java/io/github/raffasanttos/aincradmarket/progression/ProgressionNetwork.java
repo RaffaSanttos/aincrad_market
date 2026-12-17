@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 
 /** Canal próprio do LV, separado do canal do mercado. */
 public final class ProgressionNetwork {
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(AincradMarket.MOD_ID, "progression"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -39,6 +39,21 @@ public final class ProgressionNetwork {
         CHANNEL.messageBuilder(UnlockNode.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder((m, b) -> { b.writeUtf(m.tree(), 64); b.writeUtf(m.node(), 64); })
                 .decoder(b -> new UnlockNode(b.readUtf(64), b.readUtf(64))).consumerMainThread(UnlockNode::handle).add();
+        CHANNEL.messageBuilder(OpenEnderChest.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder((m, b) -> {}).decoder(b -> new OpenEnderChest()).consumerMainThread(OpenEnderChest::handle).add();
+    }
+
+    /** Bolso do Ender: a tecla pede, o servidor confere a habilidade e abre. */
+    public record OpenEnderChest() {
+        public static void request() {
+            CHANNEL.sendToServer(new OpenEnderChest());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects.openEnderChest(p);
+            ctx.get().setPacketHandled(true);
+        }
     }
 
     public static void send(ServerPlayer player, Object msg) {

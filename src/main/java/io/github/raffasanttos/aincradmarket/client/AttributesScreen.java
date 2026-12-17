@@ -66,7 +66,7 @@ public class AttributesScreen extends Screen {
 
     private int px, py, pw, ph;
     private int lx, lw, rx, rw, bodyY, bodyBottom, listTop, rowH;
-    private int tileX0 = -1, tileY = -1;
+    private int tileX0 = -1, tileY = -1, tilesPerRow = 1;
     /** Animações por tempo real (ms), não por tick: ficam suaves em qualquer FPS. */
     private long openedAt = -1, selectAt, lastFrame;
     private float dt;
@@ -403,19 +403,22 @@ public class AttributesScreen extends Screen {
         int tile = 22, gap = 5;
         tileX0 = rx + 6;
         tileY = y + 14;
-        int tx = tileX0;
+        tilesPerRow = Math.max(1, (rw - 12 + gap) / (tile + gap));
         if (focused == null || focused.attribute != t) focused = skills.get(0);
-        for (UniqueSkill u : skills) {
-            boolean over = mx >= tx && mx < tx + tile && my >= tileY && my < tileY + tile;
+        for (int k = 0; k < skills.size(); k++) {
+            UniqueSkill u = skills.get(k);
+            int tx = tileX0 + (k % tilesPerRow) * (tile + gap);
+            int ty = tileY + (k / tilesPerRow) * (tile + gap);
+            boolean over = mx >= tx && mx < tx + tile && my >= ty && my < ty + tile;
             if (over) focused = u;
             tileHover[u.ordinal()] = approach(tileHover[u.ordinal()], over ? 1F : 0F);
-            drawTile(g, u, level, next, tx, tileY, tile, tileHover[u.ordinal()], u == focused);
+            drawTile(g, u, level, next, tx, ty, tile, tileHover[u.ordinal()], u == focused);
             if (over) tip = skillTooltip(u, next);
-            tx += tile + gap;
         }
 
         // Detalhe da habilidade em foco
-        int dy = tileY + tile + 5;
+        int rows = (skills.size() + tilesPerRow - 1) / tilesPerRow;
+        int dy = tileY + rows * (tile + gap) - gap + 5;
         if (dy + 18 > bottom) return tip;
         boolean open = ClientProgression.uniqueUnlocked(focused);
         boolean opensNow = !open && next >= focused.requirement;
@@ -531,9 +534,12 @@ public class AttributesScreen extends Screen {
             }
         }
         if (tileX0 >= 0) {
-            int tx = tileX0;
-            for (UniqueSkill u : UniqueSkill.of(selected)) {
-                if (mx >= tx && mx < tx + 22 && my >= tileY - 2 && my < tileY + 22) {
+            List<UniqueSkill> skills = UniqueSkill.of(selected);
+            for (int i = 0; i < skills.size(); i++) {
+                UniqueSkill u = skills.get(i);
+                int tx = tileX0 + (i % tilesPerRow) * (22 + 5);
+                int ty = tileY + (i / tilesPerRow) * (22 + 5);
+                if (mx >= tx && mx < tx + 22 && my >= ty - 2 && my < ty + 22) {
                     focused = u;
                     if (ClientProgression.uniqueUnlocked(u)) {
                         ClientProgression.toggleUnique(u);
@@ -543,7 +549,6 @@ public class AttributesScreen extends Screen {
                     }
                     return true;
                 }
-                tx += 22 + 5;
             }
         }
         return false;

@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "io.github.raffasanttos.aincradmarket.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "aincradmarket.refmap.json",
+  "mixins": [
+    "LivingEntityFreezeMixin",
+    "PowderSnowBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

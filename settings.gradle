@@ -5,6 +5,8 @@ pluginManagement {
             name = 'MinecraftForge'
             url = 'https://maven.minecraftforge.net/'
         }
+        // MixinGradle (gera o refmap e registra a config de mixins no manifest do jar)
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
     }
 }
 

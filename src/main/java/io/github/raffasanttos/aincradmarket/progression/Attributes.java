@@ -120,6 +120,7 @@ public final class Attributes {
             }
         }
         io.github.raffasanttos.aincradmarket.progression.skills.SkillTrees.apply(p); // bônus dos nós das árvores
+        io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects.updateModifiers(p); // alcance, passo
         if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
     }
 

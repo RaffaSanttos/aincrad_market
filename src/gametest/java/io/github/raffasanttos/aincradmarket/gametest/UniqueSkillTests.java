@@ -141,4 +141,105 @@ public class UniqueSkillTests {
             check(h, UniqueEffects.sellPrice(p, 500, 1000) > 500, "Bom Vendedor não pagou a mais");
         });
     }
+
+    // ---------------------------------------------------------------- 0.8.0 (substitutos do Just Leveling)
+
+    @GameTest(template = PLATFORM, batch = "unique")
+    public static void newSkillsKeepTheBitOrder(GameTestHelper h) {
+        check(h, UniqueSkill.values().length == 33, "eram 33 habilidades: " + UniqueSkill.values().length);
+        check(h, UniqueSkill.CACADOR_DE_TESOUROS.ordinal() == 21, "uma habilidade antiga mudou de posição");
+        check(h, UniqueSkill.FOLEGO_PROFUNDO.ordinal() == 22 && UniqueSkill.MAOS_HABILIDOSAS.ordinal() == 32, "as novas não estão no fim");
+        h.succeed();
+    }
+
+    @GameTest(template = PLATFORM, batch = "unique")
+    public static void reachFollowsAttributeAndToggle(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        run(h, p, () -> {
+            double attack = p.getAttributeValue(net.minecraftforge.common.ForgeMod.ENTITY_REACH.get());
+            double block = p.getAttributeValue(net.minecraftforge.common.ForgeMod.BLOCK_REACH.get());
+            Attributes.set(p, AttributeType.DES, 22);
+            Attributes.set(p, AttributeType.OFI, 8);
+            check(h, p.getAttributeValue(net.minecraftforge.common.ForgeMod.ENTITY_REACH.get()) > attack, "Longo Alcance não aumentou o alcance");
+            check(h, p.getAttributeValue(net.minecraftforge.common.ForgeMod.BLOCK_REACH.get()) > block, "Braço Longo não aumentou o alcance");
+            UniqueEffects.setEnabled(p, UniqueSkill.LONGO_ALCANCE, false);
+            UniqueEffects.setEnabled(p, UniqueSkill.BRACO_LONGO, false);
+            check(h, p.getAttributeValue(net.minecraftforge.common.ForgeMod.ENTITY_REACH.get()) == attack, "desligar não tirou o alcance de ataque");
+            check(h, p.getAttributeValue(net.minecraftforge.common.ForgeMod.BLOCK_REACH.get()) == block, "desligar não tirou o alcance de bloco");
+        });
+    }
+
+    @GameTest(template = PLATFORM, batch = "unique")
+    public static void potionsLastLongerAndGetStronger(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        run(h, p, () -> {
+            Attributes.set(p, AttributeType.INT, 20);
+            var potion = net.minecraft.world.item.alchemy.PotionUtils.setPotion(
+                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.POTION), net.minecraft.world.item.alchemy.Potions.SWIFTNESS);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 3600, 0));
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 600, 0));
+            UniqueEffects.onDrink(new net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Finish(p, potion, 0,
+                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE)));
+            var speed = p.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED);
+            check(h, speed != null && speed.getAmplifier() == 1, "Alquimista não subiu o nível");
+            check(h, speed != null && speed.getDuration() > 3600, "Essência Duradoura não alongou: " + (speed == null ? 0 : speed.getDuration()));
+            check(h, p.getEffect(net.minecraft.world.effect.MobEffects.WEAKNESS).getDuration() == 600, "mexeu num efeito que não veio da poção");
+        });
+    }
+
+    @GameTest(template = PLATFORM, batch = "unique")
+    public static void pearlStopsHurting(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        run(h, p, () -> {
+            var pearl = new net.minecraft.world.entity.projectile.ThrownEnderpearl(h.getLevel(), p);
+            var hit = net.minecraft.world.phys.BlockHitResult.miss(p.position(), net.minecraft.core.Direction.UP, p.blockPosition());
+            var plain = net.minecraftforge.event.ForgeEventFactory.onEnderPearlLand(p, p.getX(), p.getY(), p.getZ(), pearl, 5F, hit);
+            check(h, plain.getAttackDamage() == 5F, "sem a habilidade o dano mudou");
+            Attributes.set(p, AttributeType.INT, 12);
+            var safe = net.minecraftforge.event.ForgeEventFactory.onEnderPearlLand(p, p.getX(), p.getY(), p.getZ(), pearl, 5F, hit);
+            check(h, safe.getAttackDamage() == 0F, "Passo do Ender não tirou o dano");
+        });
+    }
+
+    @GameTest(template = PLATFORM, batch = "unique")
+    public static void craftRefundNeedsTwoKinds(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        run(h, p, () -> {
+            Attributes.set(p, AttributeType.OFI, 5000);
+            var block = new net.minecraft.world.SimpleContainer(9);
+            for (int i = 0; i < 9; i++) block.setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT));
+            var torch = new net.minecraft.world.SimpleContainer(9);
+            torch.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL));
+            torch.setItem(3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK));
+            for (int i = 0; i < 200; i++) {
+                net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.player.PlayerEvent.ItemCraftedEvent(p,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_BLOCK), block));
+            }
+            check(h, p.getInventory().countItem(net.minecraft.world.item.Items.IRON_INGOT) == 0, "devolveu ingrediente de receita de compactar");
+            for (int i = 0; i < 200; i++) {
+                net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.player.PlayerEvent.ItemCraftedEvent(p,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH, 4), torch));
+            }
+            int back = p.getInventory().countItem(net.minecraft.world.item.Items.COAL) + p.getInventory().countItem(net.minecraft.world.item.Items.STICK);
+            check(h, back > 20 && back < 90, "Mãos Habilidosas devolveu " + back + " de 200 (esperado ~25%)");
+        });
+    }
+
+    @GameTest(template = PLATFORM, batch = "unique")
+    public static void snowStepAndAnchor(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        run(h, p, () -> {
+            check(h, !net.minecraft.world.level.block.PowderSnowBlock.canEntityWalkOnPowderSnow(p), "andou na neve fofa sem a habilidade");
+            check(h, p.canFreeze(), "não congelava sem a habilidade");
+            Attributes.set(p, AttributeType.VIT, 15);
+            check(h, net.minecraft.world.level.block.PowderSnowBlock.canEntityWalkOnPowderSnow(p), "Passo de Neve não deixou andar na neve fofa");
+            check(h, !p.canFreeze(), "Passo de Neve não tirou o congelamento");
+            var levitation = new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.LEVITATION, 200);
+            check(h, p.canBeAffected(levitation), "levitação comum foi bloqueada");
+            var bullet = EntityType.SHULKER_BULLET.create(h.getLevel());
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.ProjectileImpactEvent(bullet,
+                    new net.minecraft.world.phys.EntityHitResult(p)));
+            check(h, !p.canBeAffected(levitation), "Âncora não bloqueou a levitação do shulker");
+        });
+    }
 }

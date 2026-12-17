@@ -48,6 +48,15 @@ import java.util.UUID;
 /** Efeitos das habilidades únicas. Tudo no servidor. */
 public final class UniqueEffects {
     private static final UUID STEP_ID = UUID.nameUUIDFromBytes("aincradmarket:unique/pes_ligeiros".getBytes());
+    private static final UUID ATTACK_REACH_ID = UUID.nameUUIDFromBytes("aincradmarket:unique/longo_alcance".getBytes());
+    private static final UUID BLOCK_REACH_ID = UUID.nameUUIDFromBytes("aincradmarket:unique/braco_longo".getBytes());
+    /** Tick em que um projétil de shulker acertou o jogador (a Âncora nega a levitação desse mesmo tick). */
+    private static final Map<UUID, Long> shulkerHit = new HashMap<>();
+    /**
+     * Passo de Neve no cliente: a colisão com a neve fofa é prevista dos dois lados, então o cliente precisa saber
+     * se a habilidade vale para o próprio jogador. O ClientProgression troca este teste ao carregar.
+     */
+    public static java.util.function.Predicate<net.minecraft.world.entity.player.Player> clientSnowStep = p -> false;
     /** Tempo de jogo em que cada habilidade com recarga volta a valer. */
     private static final Map<UUID, long[]> ready = new HashMap<>();
     /** Até quando vale o Contra-ataque. */
@@ -78,7 +87,7 @@ public final class UniqueEffects {
         ProgressionData.Entry e = Leveling.entry(p);
         e.disabledUnique = on ? e.disabledUnique & ~s.bit() : e.disabledUnique | s.bit();
         ProgressionData.get(p.server).setDirty();
-        if (s == UniqueSkill.PES_LIGEIROS) updateStep(p);
+        updateModifiers(p);
         Leveling.sync(p);
     }
 
@@ -124,6 +133,9 @@ public final class UniqueEffects {
                     mult += UniqueSkill.headshot(power(p, UniqueSkill.TIRO_NA_CABECA));
                     p.level().playSound(null, p.blockPosition(), SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.6F, 1.4F);
                 }
+                if (proj instanceof net.minecraft.world.entity.projectile.AbstractArrow && active(p, UniqueSkill.IMPETO_DO_ARQUEIRO))
+                    p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,
+                            (int) Math.round(UniqueSkill.archerSpeed(power(p, UniqueSkill.IMPETO_DO_ARQUEIRO)) * 20), 1));
                 double dist = p.distanceTo(target);
                 if (active(p, UniqueSkill.OLHO_DE_AGUIA) && dist > 10)
                     mult += Math.min(UniqueSkill.eagleMax(power(p, UniqueSkill.OLHO_DE_AGUIA)), (dist - 10) * 0.01);
@@ -201,6 +213,82 @@ public final class UniqueEffects {
         var effect = event.getEffectInstance().getEffect();
         if ((effect == MobEffects.HUNGER || effect == MobEffects.CONFUSION) && active(p, UniqueSkill.ESTOMAGO_DE_FERRO))
             event.setResult(Event.Result.DENY);
+        Long hit = shulkerHit.get(p.getUUID());
+        if (effect == MobEffects.LEVITATION && hit != null && hit == p.level().getGameTime() && active(p, UniqueSkill.ANCORA))
+            event.setResult(Event.Result.DENY);
+    }
+
+    /** Âncora: marca o tick em que o projétil de shulker acertou, para negar só a levitação que vem dele. */
+    public static void onImpact(net.minecraftforge.event.entity.ProjectileImpactEvent event) {
+        if (event.getProjectile() instanceof net.minecraft.world.entity.projectile.ShulkerBullet
+                && event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult hit
+                && hit.getEntity() instanceof ServerPlayer p && active(p, UniqueSkill.ANCORA))
+            shulkerHit.put(p.getUUID(), p.level().getGameTime());
+    }
+
+    /** Essência Duradoura e Alquimista: reforça os efeitos benéficos da poção que o jogador acabou de beber. */
+    public static void onDrink(LivingEntityUseItemEvent.Finish event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !(event.getItem().getItem() instanceof net.minecraft.world.item.PotionItem)) return;
+        boolean longer = active(p, UniqueSkill.ESSENCIA_DURADOURA), stronger = active(p, UniqueSkill.ALQUIMISTA);
+        if (!longer && !stronger) return;
+        double extra = longer ? UniqueSkill.potionTime(power(p, UniqueSkill.ESSENCIA_DURADOURA)) : 0;
+        for (MobEffectInstance fx : net.minecraft.world.item.alchemy.PotionUtils.getMobEffects(event.getItem())) {
+            var effect = fx.getEffect();
+            if (!effect.isBeneficial()) continue;
+            int amp = fx.getAmplifier() + (stronger ? 1 : 0);
+            if (effect.isInstantenous()) {
+                // A poção já curou no nível dela; +1 nível dobra a cura, então basta aplicar de novo.
+                if (stronger) effect.applyInstantenousEffect(null, null, p, fx.getAmplifier(), 1.0D);
+                continue;
+            }
+            int duration = (int) Math.round(fx.getDuration() * (1 + extra));
+            // Tira o efeito antes, porque addEffect não troca um nível maior por um mais longo.
+            p.removeEffect(effect);
+            p.addEffect(new MobEffectInstance(effect, duration, amp, fx.isAmbient(), fx.isVisible(), fx.showIcon()));
+        }
+    }
+
+    /** Passo do Ender: a pérola não machuca. */
+    public static void onPearl(net.minecraftforge.event.entity.EntityTeleportEvent.EnderPearl event) {
+        if (active(event.getPlayer(), UniqueSkill.PASSO_DO_ENDER)) event.setAttackDamage(0F);
+    }
+
+    /** Passo de Neve, dos dois lados: vale para jogadores com a habilidade aberta e ligada. */
+    public static boolean snowStep(Entity entity) {
+        if (entity instanceof ServerPlayer p) return active(p, UniqueSkill.PASSO_DE_NEVE);
+        return entity instanceof net.minecraft.world.entity.player.Player p && p.level().isClientSide && clientSnowStep.test(p);
+    }
+
+    /** Bolso do Ender: abre o baú do ender do jogador (pedido pela tecla). */
+    public static void openEnderChest(ServerPlayer p) {
+        if (!active(p, UniqueSkill.BOLSO_DO_ENDER)) return;
+        var chest = p.getEnderChestInventory();
+        p.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                (id, inv, pl) -> net.minecraft.world.inventory.ChestMenu.threeRows(id, inv, chest),
+                net.minecraft.network.chat.Component.translatable("container.enderchest")));
+        p.level().playSound(null, p.blockPosition(), SoundEvents.ENDER_CHEST_OPEN, SoundSource.PLAYERS, 0.5F, 1.2F);
+    }
+
+    /**
+     * Mãos Habilidosas: chance de devolver um ingrediente. Só em receitas com dois ou mais itens diferentes,
+     * para não virar duplicação em compactar e descompactar (lingote ↔ bloco, moedas).
+     */
+    public static void onCraft(PlayerEvent.ItemCraftedEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !active(p, UniqueSkill.MAOS_HABILIDOSAS)) return;
+        var grid = event.getInventory();
+        List<ItemStack> parts = new ArrayList<>();
+        java.util.Set<net.minecraft.world.item.Item> kinds = new java.util.HashSet<>();
+        for (int i = 0; i < grid.getContainerSize(); i++) {
+            ItemStack st = grid.getItem(i);
+            if (st.isEmpty()) continue;
+            kinds.add(st.getItem());
+            if (!st.hasCraftingRemainingItem()) parts.add(st);
+        }
+        if (kinds.size() < 2 || parts.isEmpty()) return;
+        if (!roll(p, UniqueSkill.craftRefund(power(p, UniqueSkill.MAOS_HABILIDOSAS)))) return;
+        ItemStack back = parts.get(p.getRandom().nextInt(parts.size())).copyWithCount(1);
+        if (!p.getInventory().add(back)) p.drop(back, false);
+        p.level().playSound(null, p.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4F, 1.6F);
     }
 
     public static void onEat(LivingEntityUseItemEvent.Finish event) {
@@ -221,8 +309,10 @@ public final class UniqueEffects {
     }
 
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer p) || p.tickCount % 20 != 7) return;
-        updateStep(p);
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer p)) return;
+        breathe(p);
+        if (p.tickCount % 20 != 7) return;
+        updateModifiers(p);
 
         boolean dark = p.getY() < p.level().getSeaLevel() && p.level().getMaxLocalRawBrightness(p.blockPosition()) < 6
                 && !p.level().canSeeSky(p.blockPosition());
@@ -242,13 +332,34 @@ public final class UniqueEffects {
         }
     }
 
-    private static void updateStep(ServerPlayer p) {
-        AttributeInstance inst = p.getAttribute(ForgeMod.STEP_HEIGHT_ADDITION.get());
+    /**
+     * Fôlego Profundo: o ar cai 1 por tick debaixo d'água. Devolver 1 com chance (1 − 1/f) faz o ar durar f vezes mais.
+     */
+    private static void breathe(ServerPlayer p) {
+        if (!p.isEyeInFluid(net.minecraft.tags.FluidTags.WATER) || p.getAirSupply() >= p.getMaxAirSupply()
+                || p.getAirSupply() <= 0 || !active(p, UniqueSkill.FOLEGO_PROFUNDO)) return;
+        double f = UniqueSkill.deepBreath(power(p, UniqueSkill.FOLEGO_PROFUNDO));
+        if (roll(p, 1 - 1 / f)) p.setAirSupply(p.getAirSupply() + 1);
+    }
+
+    /** Modificadores de atributo das habilidades: Pés Ligeiros, Longo Alcance e Braço Longo. */
+    public static void updateModifiers(ServerPlayer p) {
+        modifier(p, ForgeMod.STEP_HEIGHT_ADDITION.get(), STEP_ID, "Pés Ligeiros",
+                active(p, UniqueSkill.PES_LIGEIROS) && !p.isShiftKeyDown() ? 0.6 : 0);
+        modifier(p, ForgeMod.ENTITY_REACH.get(), ATTACK_REACH_ID, "Longo Alcance",
+                active(p, UniqueSkill.LONGO_ALCANCE) ? UniqueSkill.attackReach(power(p, UniqueSkill.LONGO_ALCANCE)) : 0);
+        modifier(p, ForgeMod.BLOCK_REACH.get(), BLOCK_REACH_ID, "Braço Longo",
+                active(p, UniqueSkill.BRACO_LONGO) ? UniqueSkill.blockReach(power(p, UniqueSkill.BRACO_LONGO)) : 0);
+    }
+
+    /** Põe, troca ou tira um modificador transitório (0 = sem modificador). */
+    private static void modifier(ServerPlayer p, net.minecraft.world.entity.ai.attributes.Attribute attr, UUID id, String name, double amount) {
+        AttributeInstance inst = p.getAttribute(attr);
         if (inst == null) return;
-        boolean want = active(p, UniqueSkill.PES_LIGEIROS) && !p.isShiftKeyDown();
-        boolean has = inst.getModifier(STEP_ID) != null;
-        if (want && !has) inst.addTransientModifier(new AttributeModifier(STEP_ID, "Pés Ligeiros", 0.6, AttributeModifier.Operation.ADDITION));
-        else if (!want && has) inst.removeModifier(STEP_ID);
+        AttributeModifier cur = inst.getModifier(id);
+        if (cur != null && cur.getAmount() == amount) return;
+        if (cur != null) inst.removeModifier(id);
+        if (amount != 0) inst.addTransientModifier(new AttributeModifier(id, name, amount, AttributeModifier.Operation.ADDITION));
     }
 
     // ---------------------------------------------------------------- coleta
@@ -307,5 +418,6 @@ public final class UniqueEffects {
     public static void forget(UUID player) {
         ready.remove(player);
         counterUntil.remove(player);
+        shulkerHit.remove(player);
     }
 }

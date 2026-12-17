@@ -33,6 +33,9 @@ public final class ClientProgression {
         System.arraycopy(s.attributes(), 0, a, 0, Math.min(a.length, s.attributes().length));
         attributes = a;
         disabledUnique = s.disabledUnique();
+        var snow = io.github.raffasanttos.aincradmarket.progression.unique.UniqueSkill.PASSO_DE_NEVE;
+        io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects.clientSnowStep =
+                p -> p == net.minecraft.client.Minecraft.getInstance().player && active() && uniqueUnlocked(snow) && uniqueEnabled(snow);
         if (Minecraft.getInstance().screen instanceof AttributesScreen screen) screen.refresh();
     }
 

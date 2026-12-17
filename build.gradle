@@ -2,6 +2,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
 }
 
 version = "${minecraft_version}-${mod_version}"
@@ -53,6 +54,12 @@ minecraft {
     }
 }
 
+// Refmap: traduz os nomes do Minecraft usados nas mixins para os nomes SRG do jar final.
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+}
+
 repositories {
     mavenCentral()
     maven {
@@ -63,6 +70,7 @@ repositories {
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     // Jade é opcional: só para compilar o plugin (tooltip do balcão).
     compileOnly fg.deobf("maven.modrinth:jade:11.13.3+forge")
     // Pufferfish's Attributes (opcional): só a biblioteca de atributos que os nós das árvores e os atributos usam

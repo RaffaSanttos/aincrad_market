@@ -73,6 +73,10 @@ public class AincradMarket {
         MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onPlayerTick);
         MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onBreakSpeed);
         MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onBreak);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onImpact);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onDrink);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onPearl);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects::onCraft);
         MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.skills.TreeXp::onShieldBlock);
         MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.skills.TreeXp::onBreak);
         MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.skills.TreeXp::onCraft);
