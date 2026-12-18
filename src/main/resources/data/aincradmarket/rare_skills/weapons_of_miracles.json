@@ -1,0 +1,241 @@
+{
+  "merchant": {
+    "chance": 0.35,
+    "price": 25000
+  },
+  "skills": [
+    {
+      "skill": "wom:ender_step",
+      "source": "boss",
+      "boss": "minecraft:ender_dragon"
+    },
+    {
+      "skill": "wom:ender_obscuris",
+      "source": "boss",
+      "boss": "cataclysm:ender_guardian"
+    },
+    {
+      "skill": "wom:shadow_step",
+      "source": "boss",
+      "boss": "minecraft:warden"
+    },
+    {
+      "skill": "wom:bull_charge",
+      "source": "feat",
+      "feat": "kill",
+      "goal": 25,
+      "targets": [
+        "minecraft:ravager"
+      ]
+    },
+    {
+      "skill": "wom:precise_roll",
+      "source": "feat",
+      "feat": "dodge",
+      "goal": 1000
+    },
+    {
+      "skill": "wom:dodge_master",
+      "source": "feat",
+      "feat": "dodge_success",
+      "goal": 300
+    },
+    {
+      "skill": "wom:time_travel",
+      "source": "merchant"
+    },
+    {
+      "skill": "wom:punishment_kick",
+      "source": "treasure",
+      "loot": [
+        "dungeons_arise:chests/"
+      ],
+      "chance": 0.06
+    },
+    {
+      "skill": "wom:counter_attack",
+      "source": "feat",
+      "feat": "parry",
+      "goal": 300
+    },
+    {
+      "skill": "wom:perfect_bulwark",
+      "source": "boss",
+      "boss": "mowziesmobs:ferrous_wroughtnaut"
+    },
+    {
+      "skill": "wom:vengeful_parry",
+      "source": "boss",
+      "boss": "cataclysm:ignis"
+    },
+    {
+      "skill": "wom:soul_protection",
+      "source": "boss",
+      "boss": "cataclysm:maledictus"
+    },
+    {
+      "skill": "wom:shulker_cloak",
+      "source": "treasure",
+      "loot": [
+        "minecraft:chests/end_city_treasure"
+      ],
+      "chance": 0.12
+    },
+    {
+      "skill": "wom:buster_parade",
+      "source": "boss",
+      "boss": "cataclysm:netherite_monstrosity"
+    },
+    {
+      "skill": "wom:lunatic_vivacity",
+      "source": "merchant"
+    },
+    {
+      "skill": "wom:voodoo_magic",
+      "source": "boss",
+      "boss": "mowziesmobs:umvuthi"
+    },
+    {
+      "skill": "wom:back_and_forth",
+      "source": "merchant"
+    },
+    {
+      "skill": "wom:shooting_style",
+      "source": "feat",
+      "feat": "unarmed_kill",
+      "goal": 100
+    },
+    {
+      "skill": "wom:proximity_exploiter",
+      "source": "treasure",
+      "loot": [
+        "dungeoncrawl:"
+      ],
+      "chance": 0.06
+    },
+    {
+      "skill": "wom:all_eyes_on_you",
+      "source": "feat",
+      "feat": "block_or_dodge",
+      "goal": 2000
+    },
+    {
+      "skill": "wom:all_eyes_on_me",
+      "source": "boss",
+      "boss": "cataclysm:the_harbinger"
+    },
+    {
+      "skill": "wom:avatar_of_might",
+      "source": "boss",
+      "boss": "minecraft:wither"
+    },
+    {
+      "skill": "wom:spider_techniques",
+      "source": "feat",
+      "feat": "kill",
+      "goal": 200,
+      "targets": [
+        "minecraft:spider",
+        "minecraft:cave_spider"
+      ]
+    },
+    {
+      "skill": "wom:aqua_maneuvre",
+      "source": "boss",
+      "boss": "minecraft:elder_guardian"
+    },
+    {
+      "skill": "wom:natural_sprinter",
+      "source": "feat",
+      "feat": "sprint_cm",
+      "goal": 10000000
+    },
+    {
+      "skill": "wom:arrow_tenacity",
+      "source": "feat",
+      "feat": "arrow_hit",
+      "goal": 300
+    },
+    {
+      "skill": "wom:pain_anticipation",
+      "source": "merchant"
+    },
+    {
+      "skill": "wom:latent_retribution",
+      "source": "boss",
+      "boss": "mowziesmobs:sculptor"
+    },
+    {
+      "skill": "wom:vampirize",
+      "source": "boss",
+      "boss": "cataclysm:ancient_remnant"
+    },
+    {
+      "skill": "wom:critical_knowledge",
+      "source": "merchant"
+    },
+    {
+      "skill": "wom:heart_shield",
+      "source": "boss",
+      "boss": "mowziesmobs:frostmaw"
+    },
+    {
+      "skill": "wom:mindset",
+      "source": "treasure",
+      "loot": [
+        "dungeons_arise:chests/"
+      ],
+      "chance": 0.06
+    },
+    {
+      "skill": "wom:adrenaline",
+      "source": "feat",
+      "feat": "low_health_kill",
+      "goal": 50
+    },
+    {
+      "skill": "wom:dancing_blade",
+      "source": "treasure",
+      "loot": [
+        "dungeoncrawl:"
+      ],
+      "chance": 0.06
+    },
+    {
+      "skill": "wom:meditation",
+      "source": "feat",
+      "feat": "meditate",
+      "goal": 72000
+    },
+    {
+      "skill": "wom:inner_growth",
+      "source": "treasure",
+      "loot": [
+        "dungeons_arise:chests/"
+      ],
+      "chance": 0.06
+    },
+    {
+      "skill": "wom:dopamine",
+      "source": "feat",
+      "feat": "dash_hit",
+      "goal": 500
+    },
+    {
+      "skill": "wom:manipulator",
+      "source": "feat",
+      "feat": "block",
+      "goal": 1000
+    },
+    {
+      "skill": "wom:lethal_focus",
+      "source": "treasure",
+      "loot": [
+        "minecraft:chests/bastion_treasure",
+        "minecraft:chests/nether_bridge",
+        "minecraft:chests/bastion_other"
+      ],
+      "chance": 0.06
+    }
+  ]
+}

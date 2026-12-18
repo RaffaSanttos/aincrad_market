@@ -183,6 +183,63 @@ public final class EpicFightLoadout {
         return true;
     }
 
+    /** A habilidade existe (o mod dela está instalado)? */
+    public static boolean exists(String skillId) {
+        return skill(skillId) != null;
+    }
+
+    public static boolean hasLearned(Player p, String skillId) {
+        Skill s = skill(skillId);
+        CapabilitySkill cap = cap(p);
+        return s != null && cap != null && cap.hasLearned(s);
+    }
+
+    /** Nome da habilidade no idioma de quem vê ("" se não existir). */
+    public static String displayName(String skillId) {
+        return name(skill(skillId));
+    }
+
+    /**
+     * Ensina uma habilidade em qualquer espaço do tipo dela (aprende; equipa só se houver espaço vazio).
+     * Devolve true se o jogador ainda não tinha a habilidade.
+     */
+    public static boolean learnAny(ServerPlayer p, String skillId) {
+        Skill skill = skill(skillId);
+        CapabilitySkill cap = cap(p);
+        if (skill == null || cap == null || cap.hasLearned(skill)) return false;
+        SkillContainer first = null;
+        for (SkillContainer c : cap.getSkillContainersFor(skill.getCategory())) {
+            first = c;
+            break;
+        }
+        if (first == null) return false;
+        String slotName = first.getSlot() instanceof Enum<?> e ? e.name() : first.getSlot().toString();
+        return learn(p, slotName, skillId);
+    }
+
+    /** Liga os contadores das façanhas aos eventos do Epic Fight (esquivas, bloqueios e defesas perfeitas). */
+    public static void watchFeats(ServerPlayer p, java.util.function.BiConsumer<ServerPlayer, String> count) {
+        PlayerPatch<?> patch = EpicFightCapabilities.getEntityPatch(p, PlayerPatch.class);
+        if (patch == null) return;
+        var listener = patch.getEventListener();
+        var dodge = java.util.UUID.fromString("6f0d5c4e-6b1a-4a43-9d0e-6a2f1c3b7a01");
+        var guard = java.util.UUID.fromString("6f0d5c4e-6b1a-4a43-9d0e-6a2f1c3b7a02");
+        var cast = java.util.UUID.fromString("6f0d5c4e-6b1a-4a43-9d0e-6a2f1c3b7a03");
+        listener.addEventListener(yesman.epicfight.world.entity.eventlistener.PlayerEventListener.EventType.DODGE_SUCCESS_EVENT, dodge,
+                ev -> count.accept(p, "dodge_success"));
+        listener.addEventListener(yesman.epicfight.world.entity.eventlistener.PlayerEventListener.EventType.SKILL_CAST_EVENT, cast, ev -> {
+            if (ev.isExecutable() && ev.getSkillContainer() != null && ev.getSkillContainer().getSlot() == SkillSlots.DODGE) {
+                count.accept(p, "dodge");
+            }
+        });
+        // O resultado do bloqueio só é decidido pelas outras escutas; confere no fim do tick.
+        listener.addEventListener(yesman.epicfight.world.entity.eventlistener.PlayerEventListener.EventType.TAKE_DAMAGE_EVENT_ATTACK, guard, ev ->
+                p.server.tell(new net.minecraft.server.TickTask(p.server.getTickCount(), () -> {
+                    if (ev.isParried()) count.accept(p, "parry");
+                    else if (ev.getResult() == yesman.epicfight.api.utils.AttackResult.ResultType.BLOCKED) count.accept(p, "block");
+                })));
+    }
+
     // ---------------------------------------------------------------- cliente
 
     /** Linhas da lista: {slot, rótulo, id equipado, nome equipado, descrição equipada}. */

@@ -63,7 +63,7 @@ public class MerchantScreen extends Screen {
 
     private boolean levelOk(Offer o) {
         Player p = minecraft.player;
-        return p != null && (p.isCreative() || ClientProgression.level() >= Config.requiredLevel(Values.of(o.item())));
+        return p != null && (o.isSkill() || p.isCreative() || ClientProgression.level() >= Config.requiredLevel(Values.of(o.item())));
     }
 
     private void updateButtons() {
@@ -99,19 +99,29 @@ public class MerchantScreen extends Screen {
             Offer o = offers.get(i);
             int y = top + 30 + i * ROW;
             g.fill(left + 6, y, left + w - 6, y + ROW - 2, WHITE);
-            ItemStack st = new ItemStack(o.item());
+            ItemStack st = o.stack();
             g.renderItem(st, left + 10, y + 3);
             if (mx >= left + 8 && mx < left + 28 && my >= y && my < y + ROW - 2) hovered = st;
-            String name = font.plainSubstrByWidth(st.getHoverName().getString(), w - 170);
-            g.drawString(font, name, left + 32, y + 3, o.stock() > 0 ? TEXT : TEXT_DIM, false);
-            String old = Col.format(o.normal());
-            g.drawString(font, old, left + 32, y + 13, TEXT_DIM, false);
-            g.fill(left + 32, y + 16, left + 32 + font.width(old), y + 17, TEXT_DIM);
-            g.drawString(font, Col.format(o.price()), left + 38 + font.width(old), y + 13,
-                    o.price() <= ClientMarket.balance() ? GOLD : RED, false);
+            String label = st.getHoverName().getString();
+            if (o.isSkill()) {
+                String[] id = o.skill().split(":", 2);
+                label = "Pergaminho: " + net.minecraft.client.resources.language.I18n.get("skill." + id[0] + "." + (id.length > 1 ? id[1] : id[0]));
+            }
+            String name = font.plainSubstrByWidth(label, w - 170);
+            g.drawString(font, name, left + 32, y + 3, o.stock() > 0 ? (o.isSkill() ? 0xFF8A4FD8 : TEXT) : TEXT_DIM, false);
+            if (o.isSkill()) {
+                long coins = minecraft.player == null ? 0 : io.github.raffasanttos.aincradmarket.economy.ColCoins.count(minecraft.player);
+                g.drawString(font, Col.format(o.price()) + " em moedas", left + 32, y + 13, coins >= o.price() ? GOLD : RED, false);
+            } else {
+                String old = Col.format(o.normal());
+                g.drawString(font, old, left + 32, y + 13, TEXT_DIM, false);
+                g.fill(left + 32, y + 16, left + 32 + font.width(old), y + 17, TEXT_DIM);
+                g.drawString(font, Col.format(o.price()), left + 38 + font.width(old), y + 13,
+                        o.price() <= ClientMarket.balance() ? GOLD : RED, false);
+            }
             String stock = o.stock() > 0 ? "×" + o.stock() : "";
             g.drawString(font, stock, left + w - 76 - font.width(stock), y + 8, TEXT_DIM, false);
-            if (!levelOk(o)) g.drawString(font, "LV " + Config.requiredLevel(Values.of(o.item())), left + w - 100, y + 8, RED, false);
+            if (!levelOk(o) && !o.isSkill()) g.drawString(font, "LV " + Config.requiredLevel(Values.of(o.item())), left + w - 100, y + 8, RED, false);
         }
 
         String msg = ClientMarket.message();

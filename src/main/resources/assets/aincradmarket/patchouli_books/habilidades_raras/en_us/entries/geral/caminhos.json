@@ -1,0 +1,32 @@
+{
+  "name": "Os quatro caminhos",
+  "icon": "minecraft:book",
+  "category": "aincradmarket:geral",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "As habilidades comuns do $(l)Epic Fight$() (Rolar, Passo, Bloqueio...) continuam vindo das $(l)árvores de Habilidades$().$(br2)As do $(l)Weapons of Miracles$() são raras: cada uma tem um único caminho, para que conseguir uma seja uma conquista."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Os caminhos",
+      "text": "$(li)$(l)Troféus de chefe$(): vencer um chefe pela primeira vez.$(li)$(l)Façanhas$(): metas do seu estilo de luta.$(li)$(l)Mercador$(): pergaminho raro, pago em moedas.$(li)$(l)Tesouros$(): livros em baús de estruturas."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Despertar",
+      "text": "Quando você ganha uma habilidade rara, o nome dela aparece no meio da tela com $(o)Habilidade despertada$().$(br2)Se o espaço daquele tipo estiver vazio, ela já é equipada; senão, fica guardada para você escolher."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Equipadas",
+      "text": "Abra $(l)ESC › Perfil › Equipadas$() para trocar: cada espaço (Esquiva, Bloqueio, Mobilidade, Identidade e as 3 Passivas) mostra todas as habilidades que você já tem daquele tipo.$(br2)Passe o mouse para ler a descrição."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Progresso",
+      "text": "Digite $(#55ffff)/market facanhas$() para ver todas as habilidades raras, de onde cada uma vem, quais você já tem e quanto falta em cada façanha."
+    }
+  ]
+}

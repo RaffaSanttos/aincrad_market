@@ -1,0 +1,37 @@
+{
+  "name": "Pergaminhos raros",
+  "icon": "minecraft:paper",
+  "category": "aincradmarket:mercador",
+  "flag": "mod:wom",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Às vezes o $(l)Mercador Ambulante$() traz um pergaminho de habilidade rara, o primeiro da lista dele, em roxo.$(br2)Custa $(4)25.000 Col$() e só pode ser pago com $(l)moedas de Col$() no inventário (o saldo não serve). Use o livro para aprender."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Time Travel",
+      "text": "$(#3a7bd5)Esquiva$()$(br)$(br)Marca sua posição e vida. 5s depois você volta para lá e recupera metade do dano sofrido nesse tempo. Use de novo para voltar antes.$(br2)$(#b8860b)Como conseguir:$() Compre o pergaminho do Mercador Ambulante, quando ele aparecer com ele."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Lunatic Vivacity",
+      "text": "$(#3a7bd5)Identidade$()$(br)$(br)Alterna duas fases encarando um alvo. Na Lunatic Rush, as ações gastam 85% menos stamina.$(br2)$(#b8860b)Como conseguir:$() Compre o pergaminho do Mercador Ambulante, quando ele aparecer com ele."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Back and Forth",
+      "text": "$(#3a7bd5)Identidade$()$(br)$(br)Acerte o alvo e se afaste: ao chegar a certa distância, você pode apagá-lo.$(br2)$(#b8860b)Como conseguir:$() Compre o pergaminho do Mercador Ambulante, quando ele aparecer com ele."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Pain Anticipation",
+      "text": "$(#3a7bd5)Passiva$()$(br)$(br)Ficar 2s sem agir faz a próxima ação dar imunidade a atordoamento e menos dano recebido por 2s.$(br2)$(#b8860b)Como conseguir:$() Compre o pergaminho do Mercador Ambulante, quando ele aparecer com ele."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Critical Knowledge",
+      "text": "$(#3a7bd5)Passiva$()$(br)$(br)Chance de causar dano crítico extra. Proteção contra fogo aumenta a chance; proteção contra explosões, o dano.$(br2)$(#b8860b)Como conseguir:$() Compre o pergaminho do Mercador Ambulante, quando ele aparecer com ele."
+    }
+  ]
+}

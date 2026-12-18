@@ -1,0 +1,82 @@
+{
+  "name": "Troféus de chefe",
+  "icon": "minecraft:dragon_head",
+  "category": "aincradmarket:trofeus",
+  "flag": "mod:wom",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Na $(l)primeira vitória$() contra cada chefe abaixo, todos que lutaram (que acertaram o chefe pelo menos uma vez e estão por perto) despertam a habilidade dele.$(br2)Ela já vai para a tela $(l)Equipadas$(). Vencer de novo não dá outra."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ender Step",
+      "text": "$(#3a7bd5)Esquiva$()$(br)$(br)Um teleporte curto e rápido para longe do perigo. Durante o salto você fica imune a golpes físicos.$(br2)$(#b8860b)Como conseguir:$() Vença o $(l)Dragão do Ender$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ender Obscuris",
+      "text": "$(#3a7bd5)Esquiva$()$(br)$(br)Teleporta você para as costas do último alvo que acertou (até 30 blocos). Imune a golpes físicos durante o salto.$(br2)$(#b8860b)Como conseguir:$() Vença o $(l)Ender Guardian$() (L_Ender's Cataclysm), na Ruína do End."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Shadow Step",
+      "text": "$(#3a7bd5)Esquiva$()$(br)$(br)$(o)Afunde nas sombras.$()$(br)Na sombra, o espaço se dobra e você avança mais rápido que a luz, imune a golpes físicos.$(br2)$(#b8860b)Como conseguir:$() Vença o $(l)Warden$(), nas Cidades Antigas."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Perfect Bulwark",
+      "text": "$(#3a7bd5)Bloqueio$()$(br)$(br)Segurar a guarda bloqueia de todas as direções com pouco custo de stamina. Depois de 5 golpes, soltar a guarda libera uma onda de choque.$(br2)$(#b8860b)Como conseguir:$() Vença o $(l)Ferrous Wroughtnaut$() (Mowzie's Mobs), nas cavernas."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Vengeful Parry",
+      "text": "$(#3a7bd5)Bloqueio$()$(br)$(br)Uma postura de 2s que bloqueia tudo sem gastar stamina; depois você devolve todos os golpes de uma vez.$(br2)$(#b8860b)Como conseguir:$() Vença o $(l)Ignis$() (Cataclysm), na Fornalha Queimada do Nether."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Soul Protection",
+      "text": "$(#3a7bd5)Bloqueio$()$(br)$(br)Sem guarda. A cada segundo uma alma te protege (1% de redução de dano cada); a sua própria alma dá 20%. Ser ferido espanta as almas.$(br2)$(#b8860b)Como conseguir:$() Vença o $(l)Maledictus$() (Cataclysm), no Castelo Congelado."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Dread Full Buster",
+      "text": "$(#3a7bd5)Bloqueio$()$(br)$(br)Carregue a arma por 1 a 2s e solte um golpe que fura a guarda e apaga quem estava bloqueando ou atacando.$(br2)$(#b8860b)Como conseguir:$() Vença a $(l)Netherite Monstrosity$() (Cataclysm), na Forja Soterrada."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Voodoo Magic",
+      "text": "$(#3a7bd5)Identidade$()$(br)$(br)Perder vida enche stamina e perder stamina enche vida. Agachado, troca vida por stamina mais rápido. A stamina não regenera sozinha.$(br2)$(#b8860b)Como conseguir:$() Vença o $(l)Umvuthi$() (Mowzie's Mobs), na aldeia das savanas."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "All Eyes on Me",
+      "text": "$(#3a7bd5)Identidade$()$(br)$(br)Acertar 8 ataques diferentes regenera vida, stamina e poder da arma por 4s.$(br2)$(#b8860b)Como conseguir:$() Vença o $(l)Harbinger$() (Cataclysm), na Fábrica Abandonada."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Avatar of Might",
+      "text": "$(#3a7bd5)Identidade$()$(br)$(br)Agache por 2s para soltar uma onda de choque que empurra os inimigos e dá imunidade a atordoamento.$(br2)$(#b8860b)Como conseguir:$() Vença o $(l)Wither$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Aqua Maneuver",
+      "text": "$(#3a7bd5)Mobilidade$()$(br)$(br)Nada muito mais rápido. Soltar o pulo dá um impulso embaixo d'água ou um nado borboleta na superfície.$(br2)$(#b8860b)Como conseguir:$() Vença o $(l)Guardião Ancião$(), nos Monumentos do Oceano."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Latent Retribution",
+      "text": "$(#3a7bd5)Passiva$()$(br)$(br)Ficar 4s sem agir faz a próxima ação dar imunidade a atordoamento e +40% de ataque por 4s.$(br2)$(#b8860b)Como conseguir:$() Vença o $(l)Sculptor$() (Mowzie's Mobs), no topo do pico."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Essence Extortion",
+      "text": "$(#3a7bd5)Passiva$()$(br)$(br)Você se cura em 20% do dano que causa.$(br2)$(#b8860b)Como conseguir:$() Vença o $(l)Ancient Remnant$() (Cataclysm), no Santuário do Deserto."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Heart Shield",
+      "text": "$(#3a7bd5)Passiva$()$(br)$(br)Um escudo de 20 pontos que se recarrega quando você fica um tempo sem agir.$(br2)$(#b8860b)Como conseguir:$() Vença o $(l)Frostmaw$() (Mowzie's Mobs), nos biomas gelados."
+    }
+  ]
+}

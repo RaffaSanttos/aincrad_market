@@ -1,0 +1,47 @@
+{
+  "name": "Livros escondidos",
+  "icon": "minecraft:chest",
+  "category": "aincradmarket:tesouros",
+  "flag": "mod:wom",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Estes livros só aparecem, raramente, em baús de estruturas perigosas. Abra o livro para aprender.$(br2)Eles $(l)não$() caem mais de mobs: o livro aleatório do Epic Fight não traz habilidades raras."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Punishment Kick",
+      "text": "$(#3a7bd5)Esquiva$()$(br)$(br)Um chute forte à frente que atordoa; acertado durante o ataque do inimigo, pode apagá-lo.$(br2)$(#b8860b)Como conseguir:$() Procure nos baús do $(l)Dungeons Arise$() (chance de 6% por baú)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Shulker Cloak",
+      "text": "$(#3a7bd5)Bloqueio$()$(br)$(br)Sem guarda. A cada 5s ganha um nível de resistência de shulker; com pelo menos um, anula 60% do dano. Cada golpe tira um nível.$(br2)$(#b8860b)Como conseguir:$() Procure nos baús das $(l)Cidades do End$() (chance de 12% por baú)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Proximity Exploiter",
+      "text": "$(#3a7bd5)Identidade$()$(br)$(br)Cada criatura a até 5 blocos recarrega o poder da sua arma.$(br2)$(#b8860b)Como conseguir:$() Procure nos baús do $(l)Dungeon Crawl$() (chance de 6% por baú)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Mindset",
+      "text": "$(#3a7bd5)Passiva$()$(br)$(br)Acima de 80% de vida: +30% de dano e −20% de dano recebido.$(br2)$(#b8860b)Como conseguir:$() Procure nos baús do $(l)Dungeons Arise$() (chance de 6% por baú)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Dancing Blade",
+      "text": "$(#3a7bd5)Passiva$()$(br)$(br)$(o)Dance ao som da morte.$()$(br)Todo 4º golpe certeiro causa +80% de dano.$(br2)$(#b8860b)Como conseguir:$() Procure nos baús do $(l)Dungeon Crawl$() (chance de 6% por baú)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Inner Growth",
+      "text": "$(#3a7bd5)Passiva$()$(br)$(br)Regenera 2 de poder da arma por segundo (mais com proteção contra explosões).$(br2)$(#b8860b)Como conseguir:$() Procure nos baús do $(l)Dungeons Arise$() (chance de 6% por baú)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Lethal Focus",
+      "text": "$(#3a7bd5)Passiva$()$(br)$(br)Cada golpe aumenta o seu dano até um limite; ficar 2s sem agir faz o bônus cair rápido.$(br2)$(#b8860b)Como conseguir:$() Procure nos baús dos $(l)Bastiões$() e $(l)Fortalezas do Nether$() (chance de 6% por baú)."
+    }
+  ]
+}

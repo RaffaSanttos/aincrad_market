@@ -32,6 +32,7 @@ public final class AutoShot {
             {"IDENTITY", "epicfight:meteor_slam"},
             {"PASSIVE1", "epicfight:berserker"}, {"PASSIVE1", "epicfight:swordmaster"},
             {"PASSIVE1", "epicfight:hypervitality"}, {"PASSIVE1", "epicfight:adaptive_skin"},
+            {"DODGE", "wom:ender_step"}, {"GUARD", "wom:perfect_bulwark"}, {"PASSIVE1", "wom:vampirize"},
     };
     private static int stage, ticks;
 
@@ -70,14 +71,63 @@ public final class AutoShot {
             case 3 -> shot(mc, 40, "PASSIVE2", "epicfight:berserker", "equipadas_passiva.png");
             case 4 -> shot(mc, 40, "GUARD", "epicfight:impact_guard", "equipadas_bloqueio.png");
             case 5 -> shot(mc, 40, null, "epicfight:meteor_slam", "equipadas_fechada.png");
-            case 6 -> {
+            case 6 -> book(mc, null, "livro_capa.png");
+            case 7 -> book(mc, "aincradmarket:geral/caminhos", "livro_caminhos.png");
+            case 8 -> book(mc, "aincradmarket:trofeus/chefes", "livro_trofeus.png");
+            case 9 -> book(mc, "aincradmarket:facanhas/lista", "livro_facanhas.png");
+            case 10 -> merchant(mc, "mercador_pergaminho.png");
+            case 11 -> shot(mc, 40, "DODGE", "wom:ender_step", "equipadas_wom.png");
+            case 12 -> {
                 if (ticks > 20) {
-                    stage = 7;
+                    stage = 13;
                     AincradMarket.LOG.info("AutoShot: prints salvos em {}", mc.gameDirectory.toPath().resolve("screenshots"));
                     mc.stop();
                 }
             }
             default -> {}
+        }
+    }
+
+    /** Abre o livro do Patchouli (na capa ou numa entrada) por reflexão e tira o print. */
+    private static void book(Minecraft mc, String entry, String file) {
+        if (ticks == 1) {
+            try {
+                Class<?> api = Class.forName("vazkii.patchouli.api.PatchouliAPI");
+                Object inst = api.getMethod("get").invoke(null);
+                var bookId = new net.minecraft.resources.ResourceLocation("aincradmarket", "habilidades_raras");
+                if (entry == null) inst.getClass().getMethod("openBookGUI", net.minecraft.resources.ResourceLocation.class).invoke(inst, bookId);
+                else inst.getClass().getMethod("openBookEntry", net.minecraft.resources.ResourceLocation.class, net.minecraft.resources.ResourceLocation.class, int.class)
+                        .invoke(inst, bookId, new net.minecraft.resources.ResourceLocation(entry), 0);
+            } catch (ReflectiveOperationException ex) {
+                AincradMarket.LOG.warn("AutoShot: Patchouli", ex);
+            }
+        }
+        if (ticks == 40) {
+            Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), msg -> AincradMarket.LOG.info("AutoShot: {}", msg.getString()));
+            stage++;
+            ticks = 0;
+        }
+    }
+
+    /** A tela do mercador com um pergaminho raro em primeiro. */
+    private static void merchant(Minecraft mc, String file) {
+        if (ticks == 1) {
+            var rareEntry = io.github.raffasanttos.aincradmarket.progression.rare.RareSkills.all().stream()
+                    .filter(e -> "merchant".equals(e.source())).findFirst();
+            var offers = new java.util.ArrayList<io.github.raffasanttos.aincradmarket.merchant.TravelingMerchant.Offer>(
+                    io.github.raffasanttos.aincradmarket.merchant.TravelingMerchant.generate(net.minecraft.util.RandomSource.create(7)));
+            rareEntry.ifPresent(e -> {
+                var book = io.github.raffasanttos.aincradmarket.progression.rare.RareSkills.book(e.skill());
+                long price = io.github.raffasanttos.aincradmarket.progression.rare.RareSkills.merchantPrice();
+                offers.removeIf(io.github.raffasanttos.aincradmarket.merchant.TravelingMerchant.Offer::isSkill);
+                offers.add(0, new io.github.raffasanttos.aincradmarket.merchant.TravelingMerchant.Offer(book.getItem(), price, price, 1, e.skill()));
+            });
+            mc.setScreen(new io.github.raffasanttos.aincradmarket.client.MerchantScreen(mc.player.getId(), offers));
+        }
+        if (ticks == 40) {
+            Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), msg -> AincradMarket.LOG.info("AutoShot: {}", msg.getString()));
+            stage++;
+            ticks = 0;
         }
     }
 

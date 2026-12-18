@@ -1,0 +1,11 @@
+{
+  "name": "Crônicas das Habilidades",
+  "landing_text": "As habilidades do $(l)Weapons of Miracles$() não caem por sorte: cada uma é conquistada de um jeito próprio. Este livro mostra $(4)onde encontrar cada uma$() e o que ela faz.$(br2)Use $(#55ffff)/market facanhas$() para ver o seu progresso.",
+  "subtitle": "Aincrad Market",
+  "use_resource_pack": true,
+  "model": "patchouli:book_blue",
+  "book_texture": "patchouli:textures/gui/book_blue.png",
+  "show_progress": false,
+  "version": 1,
+  "i18n": false
+}

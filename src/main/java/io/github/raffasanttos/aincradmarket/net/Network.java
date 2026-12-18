@@ -27,7 +27,7 @@ import java.util.function.Supplier;
 
 /** Rede do mercado. O cliente só pede; o servidor confere tudo (distância, atendente, nível, saldo). */
 public final class Network {
-    private static final String VERSION = "7";
+    private static final String VERSION = "8";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(AincradMarket.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -227,6 +227,7 @@ public final class Network {
                 buf.writeVarLong(o.price());
                 buf.writeVarLong(o.normal());
                 buf.writeVarInt(o.stock());
+                buf.writeUtf(o.skill(), 256);
             }
         }
 
@@ -237,7 +238,7 @@ public final class Network {
             java.util.List<io.github.raffasanttos.aincradmarket.merchant.TravelingMerchant.Offer> list = new java.util.ArrayList<>();
             for (int i = 0; i < n; i++) {
                 list.add(new io.github.raffasanttos.aincradmarket.merchant.TravelingMerchant.Offer(
-                        BuiltInRegistries.ITEM.byId(buf.readVarInt()), buf.readVarLong(), buf.readVarLong(), buf.readVarInt()));
+                        BuiltInRegistries.ITEM.byId(buf.readVarInt()), buf.readVarLong(), buf.readVarLong(), buf.readVarInt(), buf.readUtf(256)));
             }
             return new MerchantOffers(id, list, refresh);
         }

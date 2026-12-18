@@ -78,6 +78,14 @@ public final class MarketCommand {
                         .executes(c -> reset(c, ItemArgument.getItem(c, "item").getItem()))));
 
         root.then(Commands.literal("reload").requires(s -> s.hasPermission(2)).executes(MarketCommand::reload));
+        // Habilidades raras: onde conseguir cada uma e o progresso das façanhas.
+        for (String name : new String[]{"facanhas", "raras"}) {
+            root.then(Commands.literal(name).executes(c -> {
+                net.minecraft.server.level.ServerPlayer p = c.getSource().getPlayerOrException();
+                io.github.raffasanttos.aincradmarket.progression.rare.RareSkillEvents.describe(p, line -> c.getSource().sendSuccess(() -> line, false));
+                return 1;
+            }));
+        }
         root.then(Commands.literal("missing").executes(MarketCommand::missing));
         root.then(Commands.literal("import").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("projecte").executes(MarketCommand::importProjectE)));

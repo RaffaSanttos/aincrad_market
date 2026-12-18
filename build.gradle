@@ -91,7 +91,11 @@ dependencies {
     runtimeOnly fg.deobf("maven.modrinth:attributes:IG5KY4Qf")
     // Epic Fight (opcional): só para compilar a tela de habilidades equipadas (compat/EpicFightLoadout).
     compileOnly fg.deobf("maven.modrinth:epic-fight:KEBfkBat")
-    if (project.hasProperty('withEpicFight')) runtimeOnly fg.deobf("maven.modrinth:epic-fight:KEBfkBat")
+    if (project.hasProperty('withEpicFight')) {
+        runtimeOnly fg.deobf("maven.modrinth:epic-fight:KEBfkBat")
+        runtimeOnly fg.deobf("maven.modrinth:weapons-of-miracles:nf0AyjKh")
+        runtimeOnly fg.deobf("maven.modrinth:patchouli:94dtOLgZ")
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

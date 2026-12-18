@@ -46,6 +46,15 @@ public class AincradMarket {
         MinecraftForge.EVENT_BUS.addListener(this::onDatapackSync);
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.AddReloadListenerEvent e) ->
                 e.addListener(new io.github.raffasanttos.aincradmarket.progression.skills.TreeDefs.Loader()));
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.AddReloadListenerEvent e) ->
+                e.addListener(new io.github.raffasanttos.aincradmarket.progression.rare.RareSkills.Loader()));
+        // Habilidades raras (Weapons of Miracles): troféus de chefe, façanhas, tesouros e o livro aleatório sem elas.
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.rare.RareSkillEvents::onJoin);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.rare.RareSkillEvents::onPlayerTick);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.rare.RareSkillEvents::onHurt);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.rare.RareSkillEvents::onDeath);
+        MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOW,
+                io.github.raffasanttos.aincradmarket.progression.rare.RareSkillEvents::onDrops);
         MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
         MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,
                 io.github.raffasanttos.aincradmarket.progression.KillXp::onDeath);

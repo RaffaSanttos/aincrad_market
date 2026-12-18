@@ -1,0 +1,77 @@
+{
+  "name": "As façanhas",
+  "icon": "minecraft:golden_sword",
+  "category": "aincradmarket:facanhas",
+  "flag": "mod:wom",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Cada façanha tem um contador escondido que sobe enquanto você joga do jeito que combina com a habilidade. Ao chegar à meta, ela desperta sozinha.$(br2)Veja o progresso com $(#55ffff)/market facanhas$(). O contador fica salvo mesmo se você morrer."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ravager Force",
+      "text": "$(#3a7bd5)Esquiva$()$(br)$(br)Uma investida que empurra tudo no caminho. Durante a carga você não é atordoado e recebe 40% menos dano.$(br2)$(#b8860b)Como conseguir:$() Derrote $(4)25$() Devastadores."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Precise Roll",
+      "text": "$(#3a7bd5)Esquiva$()$(br)$(br)Uma rolagem mais rápida, mais longa e mais barata. Acrobacia de especialista.$(br2)$(#b8860b)Como conseguir:$() Faça $(4)1000 esquivas$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Dodge Master",
+      "text": "$(#3a7bd5)Esquiva$()$(br)$(br)Depois de ativar, esquiva sozinho por instinto do próximo golpe (janela de 0,3s) e continua esquivando de cada golpe seguinte.$(br2)$(#b8860b)Como conseguir:$() Esquive de $(4)300 golpes$() que iam te acertar."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Counter Attack",
+      "text": "$(#3a7bd5)Bloqueio$()$(br)$(br)Uma defesa perfeita dispara um contra-ataque com os golpes da sua arma.$(br2)$(#b8860b)Como conseguir:$() Faça $(4)300 defesas perfeitas$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Shooting Style",
+      "text": "$(#3a7bd5)Identidade$()$(br)$(br)De mãos vazias, agachar e atacar solta um combo de três chutes.$(br2)$(#b8860b)Como conseguir:$() Derrote $(4)100 inimigos de mãos vazias$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "All Eyes on You",
+      "text": "$(#3a7bd5)Identidade$()$(br)$(br)Bloquear ou esquivar de 4 ataques diferentes regenera stamina e poder da arma por 8s.$(br2)$(#b8860b)Como conseguir:$() Some $(4)2000 bloqueios e esquivas$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Spider Techniques",
+      "text": "$(#3a7bd5)Mobilidade$()$(br)$(br)Corra pelas paredes: segure correr e pule contra uma parede. Dá para pular de uma parede para outra.$(br2)$(#b8860b)Como conseguir:$() Derrote $(4)200$() aranhas e aranhas das cavernas."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Natural Sprinter",
+      "text": "$(#3a7bd5)Mobilidade$()$(br)$(br)Segurar correr por 1s dispara uma corrida mais rápida; soltar dá um passo de impulso.$(br2)$(#b8860b)Como conseguir:$() Corra $(4)100 km$() (correndo, não andando)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Arrow Tenacity",
+      "text": "$(#3a7bd5)Passiva$()$(br)$(br)Flechas não te atordoam. É permanente: continua valendo mesmo com outra passiva no lugar.$(br2)$(#b8860b)Como conseguir:$() Seja atingido por $(4)300 flechas$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Adrenaline",
+      "text": "$(#3a7bd5)Passiva$()$(br)$(br)Abaixo de 20% de vida: +60% de dano e −40% de dano recebido.$(br2)$(#b8860b)Como conseguir:$() Derrote $(4)50 inimigos$() com menos de 20% da sua vida."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Meditation",
+      "text": "$(#3a7bd5)Passiva$()$(br)$(br)Agache parado por 2s para meditar; quanto mais tempo, mais longo o bônus, em 3 estágios.$(br2)$(#b8860b)Como conseguir:$() Fique $(4)1 hora$() agachado e parado, somando tudo."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Dopamine",
+      "text": "$(#3a7bd5)Passiva$()$(br)$(br)O dano de um ataque em investida vira stamina (recarga de 4s).$(br2)$(#b8860b)Como conseguir:$() Acerte $(4)500 ataques correndo$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Manipulator",
+      "text": "$(#3a7bd5)Passiva$()$(br)$(br)Bloquear devolve stamina conforme o tempo do bloqueio: uma defesa perfeita devolve 60% do que falta.$(br2)$(#b8860b)Como conseguir:$() Bloqueie $(4)1000 golpes$() (defesas perfeitas contam)."
+    }
+  ]
+}

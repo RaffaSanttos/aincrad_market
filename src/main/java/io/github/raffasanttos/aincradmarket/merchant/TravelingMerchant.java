@@ -34,8 +34,26 @@ import java.util.List;
 public final class TravelingMerchant {
     public static final String TAG = "aincradmarket_offers";
 
-    /** Uma oferta: item, preço com desconto, preço normal, quantas sobraram. */
-    public record Offer(Item item, long price, long normal, int stock) {}
+    /**
+     * Uma oferta: item, preço com desconto, preço normal, quantas sobraram.
+     * skill != "": pergaminho de habilidade rara (livro do Epic Fight), pago só com moedas de Col.
+     */
+    public record Offer(Item item, long price, long normal, int stock, String skill) {
+        public Offer(Item item, long price, long normal, int stock) {
+            this(item, price, normal, stock, "");
+        }
+
+        public boolean isSkill() {
+            return !skill.isEmpty();
+        }
+
+        /** O item como aparece (o livro já com a habilidade dentro). */
+        public ItemStack stack() {
+            ItemStack s = new ItemStack(item);
+            if (isSkill()) s.getOrCreateTag().putString("skill", skill);
+            return s;
+        }
+    }
 
     private TravelingMerchant() {}
 
@@ -85,6 +103,16 @@ public final class TravelingMerchant {
             int stock = (int) Math.max(1, Math.min(16, 32768 / Math.max(1, Values.of(item))));
             offers.add(new Offer(item, price, normal, stock));
         }
+        // Às vezes, um pergaminho de habilidade rara (Weapons of Miracles), pago só com moedas.
+        var rare = io.github.raffasanttos.aincradmarket.progression.rare.RareSkills.all().stream()
+                .filter(e -> "merchant".equals(e.source()) && io.github.raffasanttos.aincradmarket.progression.rare.RareSkills.available(e))
+                .toList();
+        if (!rare.isEmpty() && rnd.nextDouble() < io.github.raffasanttos.aincradmarket.progression.rare.RareSkills.merchantChance()) {
+            var e = rare.get(rnd.nextInt(rare.size()));
+            ItemStack book = io.github.raffasanttos.aincradmarket.progression.rare.RareSkills.book(e.skill());
+            long price = io.github.raffasanttos.aincradmarket.progression.rare.RareSkills.merchantPrice();
+            if (!book.isEmpty()) offers.add(0, new Offer(book.getItem(), price, price, 1, e.skill()));
+        }
         return offers;
     }
 
@@ -94,7 +122,7 @@ public final class TravelingMerchant {
             CompoundTag c = (CompoundTag) t;
             Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.tryParse(c.getString("Item"))).orElse(Items.AIR);
             if (item == Items.AIR) continue;
-            list.add(new Offer(item, c.getLong("Price"), c.getLong("Normal"), c.getInt("Stock")));
+            list.add(new Offer(item, c.getLong("Price"), c.getLong("Normal"), c.getInt("Stock"), c.getString("Skill")));
         }
         return list;
     }
@@ -107,6 +135,7 @@ public final class TravelingMerchant {
             c.putLong("Price", o.price());
             c.putLong("Normal", o.normal());
             c.putInt("Stock", o.stock());
+            if (o.isSkill()) c.putString("Skill", o.skill());
             list.add(c);
         }
         trader.getPersistentData().put(TAG, list);
@@ -133,6 +162,7 @@ public final class TravelingMerchant {
         if (index < 0 || index >= offers.size()) return new MarketService.Result(false, "Essa oferta não existe mais.", 0);
         Offer o = offers.get(index);
         if (o.stock() <= 0) return new MarketService.Result(false, "Esgotado.", 0);
+        if (o.isSkill()) return buySkill(p, trader, offers, index, o);
         if (!MarketService.meetsLevel(p, o.item())) {
             return new MarketService.Result(false, "Precisa do nível " + MarketService.requiredLevel(o.item()) + " para comprar isso.", 0);
         }
@@ -147,5 +177,21 @@ public final class TravelingMerchant {
         save(trader, offers);
         trader.playSound(SoundEvents.WANDERING_TRADER_YES, 1.0F, 1.0F);
         return new MarketService.Result(true, "Comprou " + name + " por " + Col.format(o.price()) + ".", o.price());
+    }
+
+    /** Pergaminho raro: só moedas de Col (o saldo não serve), e entrega o livro do Epic Fight. */
+    private static MarketService.Result buySkill(ServerPlayer p, WanderingTrader trader, List<Offer> offers, int index, Offer o) {
+        String name = io.github.raffasanttos.aincradmarket.progression.rare.RareSkills.name(o.skill());
+        if (!p.isCreative() && !io.github.raffasanttos.aincradmarket.economy.ColCoins.pay(p, o.price())) {
+            long have = io.github.raffasanttos.aincradmarket.economy.ColCoins.count(p);
+            return new MarketService.Result(false, "Esse pergaminho só sai por moedas de Col: falta " + Col.format(o.price() - have) + " em moedas.", 0);
+        }
+        ItemStack stack = o.stack();
+        if (!p.getInventory().add(stack)) p.drop(stack, false);
+        p.inventoryMenu.broadcastChanges();
+        offers.set(index, new Offer(o.item(), o.price(), o.normal(), o.stock() - 1, o.skill()));
+        save(trader, offers);
+        trader.playSound(SoundEvents.WANDERING_TRADER_YES, 1.0F, 1.0F);
+        return new MarketService.Result(true, "Comprou o pergaminho de " + name + " por " + Col.format(o.price()) + " em moedas. Use o livro para aprender.", 0);
     }
 }

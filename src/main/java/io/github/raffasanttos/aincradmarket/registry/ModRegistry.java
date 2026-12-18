@@ -23,6 +23,11 @@ public final class ModRegistry {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, AincradMarket.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, AincradMarket.MOD_ID);
+    private static final DeferredRegister<com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier>> LOOT_MODIFIERS =
+            DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, AincradMarket.MOD_ID);
+    static {
+        LOOT_MODIFIERS.register("rare_treasure", () -> io.github.raffasanttos.aincradmarket.progression.rare.RareTreasureModifier.CODEC);
+    }
     private static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS =
             DeferredRegister.create(ForgeRegistries.MENU_TYPES, AincradMarket.MOD_ID);
 
@@ -64,6 +69,7 @@ public final class ModRegistry {
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
         MENUS.register(modBus);
+        LOOT_MODIFIERS.register(modBus);
         modBus.addListener(ModRegistry::creativeTabs);
     }
 
