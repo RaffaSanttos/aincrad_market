@@ -41,13 +41,19 @@ public final class MarketService {
         if (value <= 0) return Result.fail("Esse item não está à venda.");
         if (!meetsLevel(p, item)) return Result.fail("Precisa do nível " + requiredLevel(item) + " para comprar isso.");
         long total = io.github.raffasanttos.aincradmarket.progression.unique.UniqueEffects.buyPrice(p, Values.buyTotal(value, count), Values.sellTotal(value, count));
+        // Os materiais da receita que já estão no inventário pagam parte do preço (e são gastos).
+        CraftCredit.Plan plan = CraftCredit.plan(p, item, count);
+        long credit = Math.min(plan.credit(), total);
+        total -= credit;
         long balance = Col.get(p);
         if (balance < total) return Result.fail("Saldo insuficiente: falta " + Col.format(total - balance) + ".");
 
         Col.set(p, balance - total);
-        io.github.raffasanttos.aincradmarket.progression.skills.TreeXp.onTrade(p, total);
+        if (credit > 0) CraftCredit.consume(p, plan);
+        if (total > 0) io.github.raffasanttos.aincradmarket.progression.skills.TreeXp.onTrade(p, total);
         give(p, item, count);
-        return new Result(true, "Comprou " + count + "× " + name(item) + " por " + Col.format(total) + ".", total);
+        String extra = credit > 0 ? " (usou " + plan.items() + " materiais seus: -" + Col.format(credit) + ")" : "";
+        return new Result(true, "Comprou " + count + "× " + name(item) + " por " + Col.format(total) + extra + ".", total);
     }
 
     /** Vende parte de um slot do inventário principal (0–35). */

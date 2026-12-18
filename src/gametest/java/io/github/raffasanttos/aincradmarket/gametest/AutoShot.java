@@ -67,7 +67,10 @@ public final class AutoShot {
                     });
                 }
             }
-            case 2 -> shot(mc, 120, "DODGE", "epicfight:roll", "equipadas_esquiva.png");
+            case 2 -> {
+                if (Boolean.getBoolean("aincradmarket.autoshot.quick")) { if (ticks > 100) { stage = 12; ticks = 0; } }
+                else shot(mc, 120, "DODGE", "epicfight:roll", "equipadas_esquiva.png");
+            }
             case 3 -> shot(mc, 40, "PASSIVE2", "epicfight:berserker", "equipadas_passiva.png");
             case 4 -> shot(mc, 40, "GUARD", "epicfight:impact_guard", "equipadas_bloqueio.png");
             case 5 -> shot(mc, 40, null, "epicfight:meteor_slam", "equipadas_fechada.png");
@@ -77,14 +80,45 @@ public final class AutoShot {
             case 9 -> book(mc, "aincradmarket:facanhas/lista", "livro_facanhas.png");
             case 10 -> merchant(mc, "mercador_pergaminho.png");
             case 11 -> shot(mc, 40, "DODGE", "wom:ender_step", "equipadas_wom.png");
-            case 12 -> {
+            case 12 -> screen(mc, () -> {
+                // Status com o Pufferfish's Attributes carregado (os NaN de antes). Interface menor, como no jogo.
+                mc.options.guiScale().set(2);
+                mc.resizeDisplay();
+                return new io.github.raffasanttos.aincradmarket.client.AttributesScreen(null);
+            }, "status_atributos.png");
+            case 13 -> {
+                if (ticks == 1) {
+                    var server = mc.getSingleplayerServer();
+                    server.execute(() -> {
+                        ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+                        io.github.raffasanttos.aincradmarket.economy.Col.set(p, 50_000);
+                        io.github.raffasanttos.aincradmarket.progression.Leveling.setLevel(p, 40);
+                        p.getInventory().clearContent();
+                        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 3));
+                        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK, 2));
+                    });
+                }
+                if (ticks == 30) { stage = 14; ticks = 0; }
+            }
+            case 14 -> screen(mc, () -> new io.github.raffasanttos.aincradmarket.client.MarketScreen(mc.player.blockPosition(), "Ferreiro", false)
+                    .preview(net.minecraft.world.item.Items.IRON_PICKAXE), "loja_materiais.png");
+            case 15 -> {
                 if (ticks > 20) {
-                    stage = 13;
+                    stage = 16;
                     AincradMarket.LOG.info("AutoShot: prints salvos em {}", mc.gameDirectory.toPath().resolve("screenshots"));
                     mc.stop();
                 }
             }
             default -> {}
+        }
+    }
+
+    private static void screen(Minecraft mc, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> make, String file) {
+        if (ticks == 1) mc.setScreen(make.get());
+        if (ticks == 40) {
+            Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), msg -> AincradMarket.LOG.info("AutoShot: {}", msg.getString()));
+            stage++;
+            ticks = 0;
         }
     }
 

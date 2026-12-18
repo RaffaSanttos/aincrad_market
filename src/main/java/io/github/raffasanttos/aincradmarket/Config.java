@@ -10,6 +10,7 @@ public final class Config {
 
     public static final ForgeConfigSpec.DoubleValue BUY_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue SELL_MULTIPLIER;
+    public static final ForgeConfigSpec.BooleanValue CRAFT_CREDIT;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> LEVEL_BANDS;
     public static final ForgeConfigSpec.BooleanValue MODDED_RECIPE_TYPES;
     public static final ForgeConfigSpec.LongValue ENCHANT_BONUS;
@@ -68,6 +69,9 @@ public final class Config {
                 .defineInRange("buyMultiplier", 1.0, 0.01, 100.0);
         SELL_MULTIPLIER = b.comment("Preço de venda = valor x este número. Mantenha menor que o de compra, ou vira lucro infinito")
                 .defineInRange("sellMultiplier", 0.9, 0.0, 100.0);
+        CRAFT_CREDIT = b.comment("Desconto pelos materiais: os ingredientes da receita (bancada) que você já tem no inventário",
+                        "pagam parte do item, pelo valor de mercado de cada um, e são gastos na compra")
+                .define("craftCredit", true);
         LEVEL_BANDS = b.comment("Nível de jogador exigido para COMPRAR, por faixa de valor: \"valorMáximo=nível\".",
                         "Itens acima da última faixa usam o nível dela. Vender não tem trava.")
                 .defineList("levelBands", List.of("2048=0", "8192=10", "32768=20", "131072=30", "9223372036854775807=40"),

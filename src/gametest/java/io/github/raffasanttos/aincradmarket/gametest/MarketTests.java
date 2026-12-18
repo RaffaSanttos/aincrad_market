@@ -79,6 +79,47 @@ public class MarketTests {
     }
 
     @GameTest(template = PLATFORM)
+    public static void craftMaterialsLowerThePrice(GameTestHelper h) {
+        ServerPlayer p = player(h, 1, 1);
+        run(h, p, () -> {
+            io.github.raffasanttos.aincradmarket.progression.Leveling.setLevel(p, 40);
+            long iron = Values.of(Items.IRON_INGOT);
+            long full = Values.buyFor(Items.IRON_PICKAXE, 1);
+            Col.set(p, 100_000);
+            p.getInventory().add(new ItemStack(Items.IRON_INGOT, 5));
+            MarketService.Result r = MarketService.buy(p, Items.IRON_PICKAXE, 1);
+            check(h, r.ok(), "compra da picareta falhou: " + r.message());
+            check(h, Col.get(p) == 100_000 - (full - 3 * iron),
+                    "não descontou os 3 ferros: pagou " + (100_000 - Col.get(p)) + " de " + full);
+            check(h, p.getInventory().countItem(Items.IRON_INGOT) == 2, "devia sobrar 2 ferros, sobrou " + p.getInventory().countItem(Items.IRON_INGOT));
+            check(h, p.getInventory().countItem(Items.IRON_PICKAXE) == 1, "não recebeu a picareta");
+        });
+    }
+
+    @GameTest(template = PLATFORM)
+    public static void craftMaterialsNeedWholeCrafts(GameTestHelper h) {
+        ServerPlayer p = player(h, 1, 1);
+        run(h, p, () -> {
+            Col.set(p, 100_000);
+            p.getInventory().add(new ItemStack(Items.OAK_PLANKS, 2));
+            long full = Values.buyFor(Items.STICK, 1);
+            check(h, MarketService.buy(p, Items.STICK, 1).ok(), "compra do graveto falhou");
+            check(h, Col.get(p) == 100_000 - full, "1 graveto usou as tábuas (a receita dá 4)");
+            check(h, p.getInventory().countItem(Items.OAK_PLANKS) == 2, "gastou tábuas num graveto avulso");
+            // Um item encantado nunca entra como material.
+            ItemStack ench = new ItemStack(Items.IRON_INGOT, 3);
+            ench.getOrCreateTag().putBoolean("marca", true);
+            p.getInventory().add(ench);
+            long pick = Values.buyFor(Items.IRON_PICKAXE, 1);
+            io.github.raffasanttos.aincradmarket.progression.Leveling.setLevel(p, 40);
+            long before = Col.get(p);
+            check(h, MarketService.buy(p, Items.IRON_PICKAXE, 1).ok(), "compra da picareta falhou");
+            check(h, p.getInventory().countItem(Items.IRON_INGOT) == 3, "usou ferro com NBT como material");
+            check(h, before - Col.get(p) == pick - Values.of(Items.STICK), "devia descontar só o graveto: pagou " + (before - Col.get(p)) + " de " + pick);
+        });
+    }
+
+    @GameTest(template = PLATFORM)
     public static void levelLocksExpensiveItems(GameTestHelper h) {
         ServerPlayer p = player(h, 1, 1);
         run(h, p, () -> {

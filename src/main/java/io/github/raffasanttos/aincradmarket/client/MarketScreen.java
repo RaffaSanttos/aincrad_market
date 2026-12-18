@@ -87,6 +87,14 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
     private FlatButton action, sellAll;
     private final List<FlatButton> qtyButtons = new ArrayList<>();
 
+    private Item previewItem;
+
+    /** Para prints: abre já com este item escolhido na aba Comprar. */
+    public MarketScreen preview(Item item) {
+        this.previewItem = item;
+        return this;
+    }
+
     public MarketScreen(BlockPos pos, String clerk, boolean repair) {
         super(Component.literal("Mercado"));
         this.pos = pos;
@@ -263,6 +271,10 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
             marked.removeIf(slot -> list.stream().noneMatch(e -> e.slot() == slot));
         }
         entries = list;
+        if (previewItem != null && tab == Tab.BUY) {
+            list.stream().filter(en -> en.stack().getItem() == previewItem).findFirst().ifPresent(en -> selected = en);
+            previewItem = null;
+        }
         scroll = Mth.clamp(scroll, 0, maxScroll());
     }
 
@@ -286,6 +298,17 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
     private boolean levelOk(Item item) {
         Player p = minecraft.player;
         return p != null && (p.isCreative() || ClientProgression.level() >= Values.requiredLevel(item));
+    }
+
+    /** Desconto pelos materiais da receita que já estão no inventário (a mesma conta do servidor). */
+    private long credit(Item item, int count) {
+        if (minecraft == null || minecraft.player == null) return 0;
+        return io.github.raffasanttos.aincradmarket.economy.CraftCredit.plan(minecraft.player, item, count).credit();
+    }
+
+    private long buyTotal(Item item, int count) {
+        long full = Values.buyFor(item, count);
+        return full - Math.min(full, credit(item, count));
     }
 
     private int maxQty() {
@@ -323,7 +346,7 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
         if (tab == Tab.BUY) {
             if (has) {
                 Item item = selected.stack().getItem();
-                long total = Values.buyFor(item, qty);
+                long total = buyTotal(item, qty);
                 action.active = levelOk(item) && total <= balance();
             } else {
                 action.active = false;
@@ -580,7 +603,7 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
             g.drawString(font, (coin ? "Sacar: " : "Preço: ") + Col.format(Values.buyFor(item, 1)), dx, ly, GOLD, false);
             int lvl = Values.requiredLevel(item);
             if (lvl > 0) g.drawString(font, "Nível " + lvl + " para comprar", dx, ly + 11, levelOk(item) ? GREEN : RED, false);
-            total = Values.buyFor(item, qty);
+            total = buyTotal(item, qty);
         } else {
             long unit = Values.unit(st);
             g.drawString(font, "Valor: " + Col.format(unit), dx, ly, GOLD, false);
@@ -594,8 +617,16 @@ public class MarketScreen extends net.minecraft.client.gui.screens.Screen {
         int ty = bodyTop + 114;
         boolean afford = tab == Tab.SELL || total <= balance();
         g.drawString(font, (tab == Tab.BUY ? "Total: " : "Recebe: ") + Col.format(total), dx, ty, afford ? GOLD : RED, false);
+        int below = ty + 11;
+        if (tab == Tab.BUY && selected != null) {
+            long credit = credit(selected.stack().getItem(), qty);
+            if (credit > 0) {
+                g.drawString(font, "Seus materiais: -" + Col.format(credit), dx, below, GREEN, false);
+                below += 11;
+            }
+        }
         if (tab == Tab.BUY && !afford) {
-            g.drawString(font, "Falta " + Col.format(total - balance()), dx, ty + 11, RED, false);
+            g.drawString(font, "Falta " + Col.format(total - balance()), dx, below, RED, false);
         }
         if (tab == Tab.SELL) {
             int same = identicalCount();

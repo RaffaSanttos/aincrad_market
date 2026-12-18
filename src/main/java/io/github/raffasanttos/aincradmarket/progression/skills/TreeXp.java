@@ -1,5 +1,6 @@
 package io.github.raffasanttos.aincradmarket.progression.skills;
 
+import io.github.raffasanttos.aincradmarket.progression.Companions;
 import io.github.raffasanttos.aincradmarket.progression.KillXp;
 import io.github.raffasanttos.aincradmarket.progression.Leveling;
 import io.github.raffasanttos.aincradmarket.progression.ProgressionData;
@@ -48,28 +49,43 @@ public final class TreeXp {
         SkillTrees.addXp(killer, direct instanceof Projectile ? SkillTrees.ARCHER : SkillTrees.SWORD, base);
     }
 
-    /** Dano recebido de um atacante sobe o Guardião. */
+    /** O jogador, ou o dono quando quem fez foi um companheiro dele. */
+    private static ServerPlayer actor(Entity e) {
+        return e instanceof ServerPlayer p ? p : Companions.owner(e);
+    }
+
+    /** Dano recebido de um atacante sobe o Guardião (também o que um companheiro recebe). */
     public static void onDamage(LivingDamageEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p && event.getSource().getEntity() instanceof LivingEntity
-                && event.getAmount() > 0) {
-            SkillTrees.addXp(p, SkillTrees.GUARD, (int) Math.ceil(event.getAmount() * 2));
-        }
+        if (event.getAmount() <= 0 || !(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
+        ServerPlayer p = actor(event.getEntity());
+        if (p != null && attacker != p) SkillTrees.addXp(p, SkillTrees.GUARD, (int) Math.ceil(event.getAmount() * 2));
     }
 
     /** Bloquear com escudo (ou guarda que dispare o evento) sobe o Guardião mais rápido. */
     public static void onShieldBlock(ShieldBlockEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p && event.getBlockedDamage() > 0) {
+        ServerPlayer p = actor(event.getEntity());
+        if (p != null && event.getBlockedDamage() > 0) {
             SkillTrees.addXp(p, SkillTrees.GUARD, (int) Math.ceil(event.getBlockedDamage() * 3));
         }
     }
 
     public static void onBreak(BlockEvent.BreakEvent event) {
-        if (!(event.getPlayer() instanceof ServerPlayer p)) return;
-        BlockState state = event.getState();
+        if (event.getPlayer() instanceof ServerPlayer p) breakBy(p, event.getState());
+    }
+
+    /** Um companheiro quebrou um bloco (aldeão do MCA cortando árvore ou colhendo): conta para o dono. */
+    public static void onEntityBreak(Entity breaker, BlockState state) {
+        if (breaker instanceof net.minecraft.world.entity.player.Player) return; // o jogador já conta pelo BreakEvent
+        ServerPlayer p = Companions.owner(breaker);
+        if (p != null) breakBy(p, state);
+    }
+
+    private static void breakBy(ServerPlayer p, BlockState state) {
         int xp;
         if (state.is(Tags.Blocks.ORES)) xp = 6;
         else if (state.is(BlockTags.LOGS)) xp = 2;
         else if (state.is(BlockTags.MINEABLE_WITH_PICKAXE)) xp = 1;
+        else if (state.getBlock() instanceof net.minecraft.world.level.block.CropBlock crop && crop.isMaxAge(state)) xp = 1;
         else return;
         SkillTrees.addXp(p, SkillTrees.CRAFTER, xp);
     }
@@ -94,7 +110,10 @@ public final class TreeXp {
     /** Andarilho pela distância a pé; Explorador por estrutura nova; e a cada 2 s, os pontos das árvores. */
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer p)) return;
-        if (p.tickCount % 20 == 0) walk(p);
+        if (p.tickCount % 20 == 0) {
+            walk(p);
+            Companions.walk(p); // o que os companheiros andam também sobe o Andarilho
+        }
         if (p.tickCount % 100 == 0) structures(p);
         if (p.tickCount % 40 == 0 && Leveling.enabled()) SkillTrees.tick(p);
     }
@@ -141,5 +160,6 @@ public final class TreeXp {
     public static void forget(UUID player) {
         lastPos.remove(player);
         walked.remove(player);
+        Companions.forget(player);
     }
 }

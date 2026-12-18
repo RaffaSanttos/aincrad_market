@@ -55,7 +55,7 @@ public final class KillXp {
     /** Quem leva o crédito: o jogador que matou, o dono do pet/companheiro, ou o último jogador que bateu. */
     static ServerPlayer killer(LivingEntity victim, Entity source) {
         ServerPlayer p = asRealPlayer(source);
-        if (p == null && source instanceof OwnableEntity own) p = asRealPlayer(own.getOwner());
+        if (p == null) p = Companions.owner(source); // pet, guerreiro do Epic Vanguard, aldeão do MCA
         if (p == null) p = asRealPlayer(victim.getKillCredit());
         return p;
     }

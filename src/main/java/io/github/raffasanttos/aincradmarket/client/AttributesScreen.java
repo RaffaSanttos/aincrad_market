@@ -340,13 +340,28 @@ public class AttributesScreen extends Screen {
             boolean mine = e.getValue().stream().anyMatch(fx -> fx.type() == selected);
             if (mine) g.fill(sx + 2, y - 1, sx + 4, y + 9, MarketScreen.ACCENT);
 
-            double now = inst.getValue();
-            double then = predict(inst, e.getValue(), next);
-            String nowText = total(e.getKey(), now);
+            double now, then;
+            boolean dynamic = PuffishValues.dynamic(attr);
+            boolean additive = e.getValue().stream().allMatch(fx -> fx.op() == AttributeModifier.Operation.ADDITION);
+            if (dynamic) {
+                // Pufferfish: getValue() é NaN de propósito. Mostra o efeito sobre 100% (multiplicadores)
+                // ou sobre 0 (somas, como a fortuna), e prevê somando o que os pontos pendentes mudam.
+                now = PuffishValues.apply(attr, mc.player, additive ? 0 : 1);
+                then = now;
+                for (Attributes.Effect fx : e.getValue()) {
+                    int i = fx.type().ordinal();
+                    then += (Attributes.effective(next[i]) - Attributes.effective(ClientProgression.attribute(i))) * fx.perPoint();
+                }
+            } else {
+                now = inst.getValue();
+                then = predict(inst, e.getValue(), next);
+            }
+            boolean percent = dynamic ? !additive : isPercent(e.getKey());
+            String nowText = value(now, percent, dynamic && additive);
             boolean changes = Math.abs(then - now) > 1e-6;
             int nameRight;
             if (changes) {
-                String thenText = total(e.getKey(), then);
+                String thenText = value(then, percent, dynamic && additive);
                 int afterW = font.width(thenText), arrowW = font.width(ARROW) + 6;
                 g.drawString(font, thenText, right - afterW, y, BLUE, false);
                 g.drawString(font, ARROW, right - afterW - arrowW + 3, y, MarketScreen.TEXT_DIM, false);
@@ -401,8 +416,19 @@ public class AttributesScreen extends Screen {
 
     /** Valor total: atributos percentuais (Apothic, resistência a repulsão) em %, o resto em número. */
     private static String total(ResourceLocation id, double v) {
-        boolean percent = id.getNamespace().equals("attributeslib") || id.getPath().endsWith("knockback_resistance");
-        return percent ? trim(v * 100) + "%" : trim(v);
+        return value(v, isPercent(id), false);
+    }
+
+    /** Atributos mostrados em %: os do Apothic, a resistência a repulsão e a regeneração de estamina (1 = 100%). */
+    private static boolean isPercent(ResourceLocation id) {
+        return id.getNamespace().equals("attributeslib") || id.getPath().endsWith("knockback_resistance")
+                || id.getPath().equals("stamina_regen");
+    }
+
+    private static String value(double v, boolean percent, boolean bonus) {
+        if (Double.isNaN(v)) return "—";
+        if (percent) return trim(v * 100) + "%";
+        return (bonus && v > 0 ? "+" : "") + trim(v);
     }
 
     /** Coluna do meio: pontos, os 8 atributos (atual » novo) e Confirmar/Limpar. */
