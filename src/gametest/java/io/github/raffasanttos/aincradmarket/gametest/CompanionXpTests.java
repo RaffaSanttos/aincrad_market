@@ -82,6 +82,7 @@ public class CompanionXpTests {
     public static void petKillGivesOwnerXp(GameTestHelper h) {
         ServerPlayer p = player(h, 1, 1);
         run(h, () -> {
+            Leveling.setLevel(p, 30); // LV alto: o XP do teste não sobe de nível
             Wolf wolf = pet(h, p);
             Zombie zombie = h.spawn(EntityType.ZOMBIE, 3, 1, 3);
             zombie.hurt(h.getLevel().damageSources().mobAttack(wolf), 1000.0F);

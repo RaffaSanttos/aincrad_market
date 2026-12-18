@@ -57,18 +57,33 @@ public class ProgressionTests {
 
     @GameTest(template = PLATFORM)
     public static void curveGrowsWithoutCap(GameTestHelper h) {
-        check(h, Leveling.xpForNext(1) == 50, "LV 1→2 deveria pedir 50, pediu " + Leveling.xpForNext(1));
-        check(h, Leveling.xpForNext(4) == 400, "LV 4→5 deveria pedir 400, pediu " + Leveling.xpForNext(4));
+        // Curva padrão: 20 × n^1,3.
+        check(h, Leveling.xpForNext(1) == 20, "LV 1→2 deveria pedir 20, pediu " + Leveling.xpForNext(1));
+        check(h, Leveling.xpForNext(4) == 121, "LV 4→5 deveria pedir 121, pediu " + Leveling.xpForNext(4));
+        check(h, Leveling.xpForNext(17) == 795, "LV 17→18 deveria pedir 795, pediu " + Leveling.xpForNext(17));
         check(h, Leveling.xpForNext(1_000_000) > Leveling.xpForNext(999_999), "a curva parou de crescer");
         check(h, Leveling.xpForNext(Leveling.MAX_LEVEL) > 0, "estourou no nível máximo técnico");
         h.succeed();
     }
 
     @GameTest(template = PLATFORM)
+    public static void vanillaXpCountsForLv(GameTestHelper h) {
+        ServerPlayer p = player(h, 1, 1);
+        run(h, () -> {
+            Leveling.setLevel(p, 30); // LV alto: o XP do teste não sobe de nível
+            p.giveExperiencePoints(5); // um zumbi, uma fornalha cheia, um minério...
+            check(h, Leveling.entry(p).xp == 50, "5 de XP vanilla deveriam dar 50 de LV (×10), deu " + Leveling.entry(p).xp);
+            check(h, p.totalExperience == 5, "o XP vanilla tem que ficar com o jogador, ficou " + p.totalExperience);
+            p.giveExperiencePoints(-5); // gastar XP vanilla não mexe no LV
+            check(h, Leveling.entry(p).xp == 50, "gastar XP vanilla mexeu no LV: " + Leveling.entry(p).xp);
+        }, p);
+    }
+
+    @GameTest(template = PLATFORM)
     public static void xpLevelsUpAndGivesPoints(GameTestHelper h) {
         ServerPlayer p = player(h, 1, 1);
         run(h, () -> {
-            int gained = Leveling.addXp(p, 50 + 141 + 10);
+            int gained = Leveling.addXp(p, Leveling.xpForNext(1) + Leveling.xpForNext(2) + 10);
             ProgressionData.Entry e = Leveling.entry(p);
             check(h, gained == 2 && e.level == 3, "esperava LV 3 (+2), veio LV " + e.level + " (+" + gained + ")");
             check(h, e.xp == 10, "sobra de XP errada: " + e.xp);
@@ -123,6 +138,7 @@ public class ProgressionTests {
     public static void killGivesXpByHealthAndArmor(GameTestHelper h) {
         ServerPlayer p = player(h, 1, 1);
         run(h, () -> {
+            Leveling.setLevel(p, 30); // LV alto: o XP do teste não sobe de nível
             Zombie zombie = h.spawn(EntityType.ZOMBIE, 2, 1, 2);
             long expected = KillXp.xpFor(zombie, KillXp.kind(zombie));
             check(h, KillXp.kind(zombie) == KillXp.Kind.ENEMY, "zumbi não é inimigo comum");
@@ -154,6 +170,8 @@ public class ProgressionTests {
         ServerPlayer killer = player(h, 1, 1);
         ServerPlayer friend = player(h, 3, 3);
         run(h, () -> {
+            Leveling.setLevel(killer, 30); // LV alto: o XP do teste não sobe de nível
+            Leveling.setLevel(friend, 30); // LV alto: o XP do teste não sobe de nível
             Zombie zombie = h.spawn(EntityType.ZOMBIE, 2, 1, 2);
             zombie.hurt(h.getLevel().damageSources().playerAttack(killer), 1000.0F);
             check(h, Leveling.entry(killer).xp == 24, "quem matou: " + Leveling.entry(killer).xp);

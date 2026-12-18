@@ -61,6 +61,8 @@ public class AincradMarket {
         MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,
                 io.github.raffasanttos.aincradmarket.progression.KillXp::onDeath);
         MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.WeaponRequirements::onPlayerTick);
+        MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,
+                io.github.raffasanttos.aincradmarket.progression.Leveling::onVanillaXp);
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) {
                 io.github.raffasanttos.aincradmarket.progression.Attributes.apply(p);

@@ -4,6 +4,8 @@ import io.github.raffasanttos.aincradmarket.Config;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.event.entity.player.PlayerXpEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
@@ -38,6 +40,21 @@ public final class Leveling {
     }
 
     /** Soma XP e sobe quantos níveis couberem. Devolve quantos níveis subiu. */
+    /** Resto fracionário do XP vanilla convertido, por jogador (multiplicadores quebrados não perdem XP). */
+    private static final java.util.Map<java.util.UUID, Double> vanillaRest = new java.util.HashMap<>();
+
+    /** Todo XP vanilla que o jogador ganha (orbes, comandos, habilidades) também soma ao LV. */
+    public static void onVanillaXp(PlayerXpEvent.XpChange event) {
+        if (event.isCanceled() || event.getAmount() <= 0 || !enabled()) return;
+        if (!(event.getEntity() instanceof ServerPlayer p) || p instanceof FakePlayer) return;
+        double mult = Config.VANILLA_XP_MULTIPLIER.get();
+        if (mult <= 0) return;
+        double total = event.getAmount() * mult + vanillaRest.getOrDefault(p.getUUID(), 0.0);
+        long whole = (long) Math.floor(total);
+        vanillaRest.put(p.getUUID(), total - whole);
+        if (whole > 0) addXp(p, whole);
+    }
+
     public static int addXp(ServerPlayer p, long amount) {
         if (amount <= 0) return 0;
         ProgressionData data = ProgressionData.get(p.server);

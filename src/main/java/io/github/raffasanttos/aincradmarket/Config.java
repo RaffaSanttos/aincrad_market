@@ -41,6 +41,7 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue XP_BASE;
     public static final ForgeConfigSpec.DoubleValue XP_EXPONENT;
     public static final ForgeConfigSpec.DoubleValue KILL_MULTIPLIER;
+    public static final ForgeConfigSpec.DoubleValue VANILLA_XP_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue PASSIVE_MULTIPLIER;
     public static final ForgeConfigSpec.DoubleValue ELITE_HEALTH;
     public static final ForgeConfigSpec.DoubleValue ELITE_MULTIPLIER;
@@ -151,11 +152,14 @@ public final class Config {
         PROGRESSION = b.comment("LV no estilo SAO: nível próprio, sem teto, que nunca cai. Desligado, a trava do mercado volta a usar o XP vanilla")
                 .define("enabled", true);
         XP_BASE = b.comment("XP para passar do LV n para o n+1 = base × n^expoente")
-                .defineInRange("xpBase", 50.0, 1.0, 1.0E9);
+                .defineInRange("xpBase", 20.0, 1.0, 1.0E9);
         XP_EXPONENT = b.comment("Expoente da curva. Maior = níveis altos mais difíceis")
-                .defineInRange("xpExponent", 1.5, 0.0, 5.0);
+                .defineInRange("xpExponent", 1.3, 0.0, 5.0);
         KILL_MULTIPLIER = b.comment("XP por abate = (vida máxima + 2 × armadura) × este número")
                 .defineInRange("killMultiplier", 1.0, 0.0, 1000.0);
+        VANILLA_XP_MULTIPLIER = b.comment("Todo XP vanilla ganho (minerar, fornalha, pesca, abates, aldeões...) também soma ao LV,",
+                        "multiplicado por este número. O XP vanilla continua com o jogador. 0 = só abates dão LV")
+                .defineInRange("vanillaXpMultiplier", 10.0, 0.0, 1000.0);
         PASSIVE_MULTIPLIER = b.comment("Multiplicador para mobs que não são inimigos (animais, aldeões...)")
                 .defineInRange("passiveMultiplier", 0.2, 0.0, 1000.0);
         ELITE_HEALTH = b.comment("Mob comum com pelo menos esta vida máxima conta como elite")
