@@ -51,6 +51,19 @@ minecraft {
         server {
             args '--nogui'
         }
+        // Só para print da tela Equipadas: abre um mundo, aprende habilidades do Epic Fight e salva screenshots.
+        // ./gradlew runShotClient -PwithEpicFight
+        shotClient {
+            parent runs.client
+            property 'aincradmarket.autoshot', 'true'
+            args '--width', '1920', '--height', '1080', '--username', 'Kirito'
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                    source sourceSets.gametest
+                }
+            }
+        }
     }
 }
 
@@ -78,6 +91,7 @@ dependencies {
     runtimeOnly fg.deobf("maven.modrinth:attributes:IG5KY4Qf")
     // Epic Fight (opcional): só para compilar a tela de habilidades equipadas (compat/EpicFightLoadout).
     compileOnly fg.deobf("maven.modrinth:epic-fight:KEBfkBat")
+    if (project.hasProperty('withEpicFight')) runtimeOnly fg.deobf("maven.modrinth:epic-fight:KEBfkBat")
 }
 
 tasks.withType(JavaCompile).configureEach {

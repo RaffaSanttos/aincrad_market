@@ -44,6 +44,23 @@ public class LoadoutScreen extends Screen {
         this.parent = parent;
     }
 
+    /** Abre um espaço e mostra uma habilidade no cartão, sem o mouse (usado para tirar prints da tela). */
+    public LoadoutScreen preview(String slot, String skillId) {
+        open = slot;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && skillId != null) {
+            for (SlotView v : EpicFightLoadout.clientView(mc.player)) {
+                for (Info o : v.options()) {
+                    if (o.id().equals(skillId)) {
+                        shown = o;
+                        shownState = v.equipped() != null && v.equipped().id().equals(skillId) ? "equipped" : "free";
+                    }
+                }
+            }
+        }
+        return this;
+    }
+
     @Override
     public void onClose() {
         Minecraft.getInstance().setScreen(parent);
