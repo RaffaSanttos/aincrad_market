@@ -56,6 +56,8 @@ public class AincradMarket {
         MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOW,
                 io.github.raffasanttos.aincradmarket.progression.rare.RareSkillEvents::onDrops);
         MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.compat.ColonySafety::onFinalizeSpawn);
+        MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.compat.ColonySafety::onJoin);
         MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,
                 io.github.raffasanttos.aincradmarket.progression.KillXp::onDeath);
         MinecraftForge.EVENT_BUS.addListener(io.github.raffasanttos.aincradmarket.progression.WeaponRequirements::onPlayerTick);

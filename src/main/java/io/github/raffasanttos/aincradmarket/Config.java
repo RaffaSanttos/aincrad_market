@@ -35,6 +35,7 @@ public final class Config {
     public static final ForgeConfigSpec.IntValue STORAGE_MAX_LINKS;
     public static final ForgeConfigSpec.IntValue STORAGE_GROUP_LIMIT;
     public static final ForgeConfigSpec.BooleanValue STORAGE_LOAD_CHUNKS;
+    public static final ForgeConfigSpec.BooleanValue SAFE_COLONIES;
     public static final ForgeConfigSpec.BooleanValue PROGRESSION;
     public static final ForgeConfigSpec.DoubleValue XP_BASE;
     public static final ForgeConfigSpec.DoubleValue XP_EXPONENT;
@@ -134,6 +135,12 @@ public final class Config {
                 .defineInRange("groupLimit", 4096, 1, 100000);
         STORAGE_LOAD_CHUNKS = b.comment("Carregar na hora os chunks dos baús ligados que estão longe (necessário para funcionar de qualquer lugar)")
                 .define("loadChunks", true);
+        b.pop();
+
+        b.push("colonies");
+        SAFE_COLONIES = b.comment("Mobs hostis não nascem sozinhos dentro da área das colônias do MineColonies (todos os chunks reivindicados).",
+                        "Os ataques de bárbaros e piratas, os spawners e os mobs que entram andando continuam normais.")
+                .define("noHostileSpawns", true);
         b.pop();
 
         b.push("progression");
